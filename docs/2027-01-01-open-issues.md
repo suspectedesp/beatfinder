@@ -184,13 +184,13 @@ number = rf"(?!{TRACK}{AFTER_TRACK}){NUMBER}"               # instead of NUMBER
 ### Task 8: Check and clean up
 
 - [x] Run all tests, then `build_windows.bat`
-- [ ] **Ask me to try the new `dist\Beatfinder.exe`:**
-  - [ ] #27: the four steps in the issue open the project of `bravo`
-  - [ ] #28: choose another beat folder, restart, it is still chosen
-  - [ ] #29 and #30: `3 AM 140bpm` and `track 02.140bpm gmin` are shown correctly, and their stars are still there
-  - [ ] #30: close the window during a large ZIP and start again. Beatfinder opens, and the ZIP is complete
-  - [ ] #30: with a second screen on the left, `F1` opens above the Beatfinder window
-  - [ ] the four checks for #15, #16, #17 and #19 that are still open in `docs/open-bugs.md`
+- [x] **Ask me to try the new `dist\Beatfinder.exe`:**
+  - [x] #27: the four steps in the issue open the project of `bravo`
+  - [x] #28: choose another beat folder, restart, it is still chosen
+  - [x] #29 and #30: `3 AM 140bpm` and `track 02.140bpm gmin` are shown correctly, and their stars are still there
+  - [x] #30: close the window during a large ZIP and start again. Beatfinder opens, and the ZIP is complete
+  - [x] #30: with a second screen on the left, `F1` opens above the Beatfinder window
+  - [x] the four checks for #15, #16, #17 and #19 in `docs/open-bugs.md`
 - [x] Update `docs/open-bugs.md`. It still says that no bug is open. Write down the results, the date and the commits
 - [x] Push the branch. #27, #28, #30 and #31 are closed
 - [x] Open a pull request: [PR #33](https://github.com/suspectedesp/beatfinder/pull/33)

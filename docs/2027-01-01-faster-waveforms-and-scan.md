@@ -145,7 +145,7 @@ First look on 2026-12-31, without unplugging the stick (FAT32), so Windows may h
 - [ ] **Ask me to try the new `dist\Beatfinder.exe`:**
   - [ ] hold the down arrow, stop: the waveform appears quickly
   - [ ] mark the hook of an MP3 with the right mouse button: no freeze
-  - [ ] the four checks for #15, #16, #17 and #19 in `docs/open-bugs.md`
+  - [x] the four checks for #15, #16, #17 and #19 in `docs/open-bugs.md`
 - [ ] Update `docs/open-bugs.md` with the results, the date and the commit
 - [ ] **Ask me before deleting anything:**
   - the folder `Claude outputs` (`beatfinder-preview.png`, `notes-1.2.0.md`), no Markdown file links to it
