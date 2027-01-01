@@ -1,6 +1,8 @@
 # Open Bugs
 
-**As of:** 2027-01-01, branch `fix/open-issues`, commit `f1259f1`. Every known bug is fixed on this branch. It is not merged or released yet.
+**As of:** 2027-01-01, commit `f1259f1`. No bug is open. All issues on GitHub are closed.
+
+The fix for #29 is in `main`. The fixes for #27, #28 and #30 are in [PR #33](https://github.com/suspectedesp/beatfinder/pull/33), which is not merged yet. None of the four is in a release.
 
 Fixed, but not yet checked in a new `Beatfinder.exe`:
 

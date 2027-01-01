@@ -2,9 +2,11 @@
 
 > **For Claude Code:** Work through the tasks in order and tick off the steps (`- [ ]`), with `superpowers:executing-plans`. Write the tests of a task first, see them fail, then write the code. Commit after each task and name the issue in the message. Work on a new branch `fix/open-issues`.
 
+**Status on 2027-01-01:** all code is done, and all issues on GitHub are closed. The fix for #29 is in `main`, the ones for #27, #28 and #30 are in [PR #33](https://github.com/suspectedesp/beatfinder/pull/33), which is not merged yet. What is left is in task 8.
+
 **Goal:** fix the open bugs #27 to #30. Mac support (#31) is not planned.
 
-**Based on:** `main` at commit `0198392`, version 1.2.1. GitHub as of 2027-01-01: 5 open issues, 1 open pull request. If `main` is further by now, check first that the places named below still look the same.
+**Based on:** `main` at commit `0198392`, version 1.2.1. GitHub before the start: 5 open issues, 1 open pull request. If `main` is further by now, check first that the places named below still look the same.
 
 **Specs:** the issues themselves. Where this plan differs from an issue, it says so.
 
@@ -190,11 +192,14 @@ number = rf"(?!{TRACK}{AFTER_TRACK}){NUMBER}"               # instead of NUMBER
   - [ ] #30: with a second screen on the left, `F1` opens above the Beatfinder window
   - [ ] the four checks for #15, #16, #17 and #19 that are still open in `docs/open-bugs.md`
 - [x] Update `docs/open-bugs.md`. It still says that no bug is open. Write down the results, the date and the commits
-- [ ] **Ask me** before you push the branch, open a pull request or close #27, #28, #30 and #31
+- [x] Push the branch. #27, #28, #30 and #31 are closed
+- [x] Open a pull request: [PR #33](https://github.com/suspectedesp/beatfinder/pull/33)
+- [ ] Merge it after the checks above
 - [ ] The release is a separate step, see `docs/auto-update.md`. Some tests with a USB stick are still open there
 
 ## Not planned: Mac support (#31)
 
 **Decided on 2027-01-01: no.** A signed app needs the Apple Developer Program, which costs [99 USD a year](https://developer-rno.apple.com/support/enrollment), and Beatfinder should not cost anything. Without signing it would be free, but macOS blocks the app at first, and everyone has to allow it by hand under Privacy & Security → [`Open Anyway`](https://support.apple.com/en-ph/guide/mac-help/mh40617). Almost every part that talks to Windows would need a replacement as well.
 
-- [ ] Write this into #31 and close it as not planned, after asking me (see task 8)
+- [x] Close #31 as not planned
+- [ ] Optional: write this into #31, it has no comment yet
