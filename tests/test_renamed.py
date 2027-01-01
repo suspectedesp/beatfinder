@@ -328,7 +328,7 @@ def test_moved_marks_are_shown_even_if_they_cannot_be_saved(marked, monkeypatch)
     before = marked.saved
     marked.rename(OLD, NEW)
     with monkeypatch.context() as patch:
-        patch.setattr("core.marks.os.replace", lambda *_: (_ for _ in ()).throw(PermissionError("locked")))
+        patch.setattr("core.files.os.replace", lambda *_: (_ for _ in ()).throw(PermissionError("locked")))
         with pytest.raises(MarksError, match="cannot be saved"):
             marked.scan()
         assert marked[NEW] == SAD and marked.saved == before
@@ -339,7 +339,7 @@ def test_moved_marks_are_shown_even_if_they_cannot_be_saved(marked, monkeypatch)
 def test_fingerprints_that_cannot_be_saved_are_no_error(library, monkeypatch):
     library.marks.toggle_favourite(library.beat(OLD))
     before = library.saved
-    monkeypatch.setattr("core.marks.os.replace", lambda *_: (_ for _ in ()).throw(PermissionError("locked")))
+    monkeypatch.setattr("core.files.os.replace", lambda *_: (_ for _ in ()).throw(PermissionError("locked")))
     library.remember()
     assert library.saved == before
 

@@ -1836,7 +1836,7 @@ def test_scan_remembers_beats_marked_before_files_were_remembered(app, stick):
 def test_unsaved_carry_over_is_reported_and_beats_still_load(app, stick, errors, monkeypatch):
     add_beat(stick, "x bpm140 gmin", -1)
     (stick / "marks.json").write_text('{"xbpm140||gmin": {"favourite": true}}', encoding="utf-8")
-    monkeypatch.setattr("core.marks.os.replace", lambda *_: (_ for _ in ()).throw(PermissionError("locked")))
+    monkeypatch.setattr("core.files.os.replace", lambda *_: (_ for _ in ()).throw(PermissionError("locked")))
     rescan(app)
     assert len(errors) == 1 and "cannot be saved" in errors[0]
     assert stars(app) == ["★", "☆", "☆", "☆"]
@@ -2509,7 +2509,7 @@ def test_click_on_a_star_in_a_selection_changes_only_that_beat(app):
 
 
 def test_failed_save_leaves_all_selected_beats_unchanged(app, errors, monkeypatch):
-    monkeypatch.setattr("core.marks.os.replace", lambda *_: (_ for _ in ()).throw(PermissionError("locked")))
+    monkeypatch.setattr("core.files.os.replace", lambda *_: (_ for _ in ()).throw(PermissionError("locked")))
     press(app, "<Control-a>")
     press(app, "<f>")
     assert stars(app) == ["☆", "☆", "☆"] and len(errors) == 1

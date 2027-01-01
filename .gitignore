@@ -183,6 +183,7 @@ cython_debug/
 
 # Every user has their own settings and marks, Beatfinder creates these files
 config.json
+config.json.tmp
 marks.json
 marks.json.tmp
 update.json

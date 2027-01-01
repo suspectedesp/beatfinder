@@ -77,7 +77,7 @@ def test_repaired_file_can_be_used_again(marks):
 
 def test_failed_save_changes_nothing(marks, monkeypatch):
     marks.toggle_favourite(BEAT)
-    monkeypatch.setattr("core.marks.os.replace", lambda *_: (_ for _ in ()).throw(PermissionError("locked")))
+    monkeypatch.setattr("core.files.os.replace", lambda *_: (_ for _ in ()).throw(PermissionError("locked")))
     with pytest.raises(MarksError, match="cannot be saved"):
         marks.toggle_tag(BEAT, "sad")
     assert marks.get(BEAT) == Mark(True, ())
@@ -194,7 +194,7 @@ def test_marks_wait_for_beats_that_are_not_there(marks):
 
 def test_carried_over_marks_are_shown_even_if_they_cannot_be_saved(marks, monkeypatch):
     store(marks, {"xbpm140||gmin": SAD})
-    monkeypatch.setattr("core.marks.os.replace", lambda *_: (_ for _ in ()).throw(PermissionError("locked")))
+    monkeypatch.setattr("core.files.os.replace", lambda *_: (_ for _ in ()).throw(PermissionError("locked")))
     with pytest.raises(MarksError, match="cannot be saved"):
         marks.carry_over([make("x bpm140 gmin")])
     assert marks.get(make("x bpm140 gmin")) == Mark(True, ("sad",))
@@ -276,7 +276,7 @@ def test_nothing_to_change_writes_nothing(marks, writes):
 
 def test_failed_save_changes_none_of_several_beats(marks, monkeypatch):
     marks.set_tag([BEAT], "sad", True)
-    monkeypatch.setattr("core.marks.os.replace", lambda *_: (_ for _ in ()).throw(PermissionError("locked")))
+    monkeypatch.setattr("core.files.os.replace", lambda *_: (_ for _ in ()).throw(PermissionError("locked")))
     for change in (lambda: marks.set_favourite([BEAT, OTHER], True), lambda: marks.set_tag([BEAT, OTHER], "new", True)):
         with pytest.raises(MarksError, match="cannot be saved"):
             change()

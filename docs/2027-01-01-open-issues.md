@@ -93,14 +93,14 @@ If you do not want to merge it, build the same on the branch. The four points un
 - A leftover `config.json.tmp` is never read, and the next save overwrites it.
 - Five tests replace `core.marks.os.replace`, three in `test_marks.py` and two in `test_app.py`. They become `core.files.os.replace`.
 
-- [ ] Tests:
+- [x] Tests:
   - `replace_text` creates a new file, replaces an old one and leaves no `.tmp` behind
   - `os.fsync` fails with `OSError(28, "No space left on device")` during `remember_beats_folder`: `ConfigError` with `Move Beatfinder`, and `config.json` has the same bytes as before
   - after that, with the `.tmp` still there, saving and loading work again
   - the same with a failing `os.replace`
   - `test_missing_file_creates_default` stays green unchanged
-- [ ] Add `config.json.tmp` to `.gitignore`
-- [ ] See them fail, implement, see them pass, commit
+- [x] Add `config.json.tmp` to `.gitignore`
+- [x] See them fail, implement, see them pass, commit
 
 ### Task 4: Skip hidden macOS files (#30, part 3)
 

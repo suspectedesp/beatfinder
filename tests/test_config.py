@@ -106,3 +106,23 @@ def test_remembering_the_answer_keeps_the_other_settings(tmp_path, allowed, expe
     remember_updates(path, allowed)
     data = json.loads(path.read_text(encoding="utf-8"))
     assert (data["check_for_updates"], data["beats_folder"], data["note"]) == (expected, "F:/Beats", "mine")
+
+
+@pytest.mark.parametrize("step", ["fsync", "replace"])
+def test_interrupted_save_keeps_the_old_file_and_the_next_one_works(tmp_path, monkeypatch, step):
+    def fail(*_):
+        raise OSError(28, "No space left on device")
+
+    path = tmp_path / "config.json"
+    remember_beats_folder(path, tmp_path / "Old", "1234-ABCD")
+    before = path.read_bytes()
+    with monkeypatch.context() as patch:
+        patch.setattr(f"os.{step}", fail)
+        with pytest.raises(ConfigError, match="Move Beatfinder"):
+            remember_beats_folder(path, tmp_path / "New", "")
+    assert path.read_bytes() == before
+    assert (tmp_path / "config.json.tmp").exists()
+    assert load_config(path).beats_folder == (tmp_path / "Old").as_posix()
+    remember_beats_folder(path, tmp_path / "New", "")
+    assert load_config(path).beats_folder == (tmp_path / "New").as_posix()
+    assert not (tmp_path / "config.json.tmp").exists()
