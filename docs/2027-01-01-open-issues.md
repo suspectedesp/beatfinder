@@ -181,7 +181,7 @@ number = rf"(?!{TRACK}{AFTER_TRACK}){NUMBER}"               # instead of NUMBER
 
 ### Task 8: Check and clean up
 
-- [ ] Run all tests, then `build_windows.bat`
+- [x] Run all tests, then `build_windows.bat`
 - [ ] **Ask me to try the new `dist\Beatfinder.exe`:**
   - [ ] #27: the four steps in the issue open the project of `bravo`
   - [ ] #28: choose another beat folder, restart, it is still chosen
@@ -189,7 +189,7 @@ number = rf"(?!{TRACK}{AFTER_TRACK}){NUMBER}"               # instead of NUMBER
   - [ ] #30: close the window during a large ZIP and start again. Beatfinder opens, and the ZIP is complete
   - [ ] #30: with a second screen on the left, `F1` opens above the Beatfinder window
   - [ ] the four checks for #15, #16, #17 and #19 that are still open in `docs/open-bugs.md`
-- [ ] Update `docs/open-bugs.md`. It still says that no bug is open. Write down the results, the date and the commits
+- [x] Update `docs/open-bugs.md`. It still says that no bug is open. Write down the results, the date and the commits
 - [ ] **Ask me** before you push the branch, open a pull request or close #27, #28, #30 and #31
 - [ ] The release is a separate step, see `docs/auto-update.md`. Some tests with a USB stick are still open there
 
