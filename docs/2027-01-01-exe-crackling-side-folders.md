@@ -28,8 +28,9 @@ Only by reading, nothing was changed.
 - **Task 2:** small reads, as the player needs them, 480 for each way. Alone the slowest took 10 ms, during the waveform of the same beat 13 ms, and while the beat before was still being read 17 ms. Only 1, 2 and 3 of them took more than 10 ms. That alone hardly explains a lot of crackling.
 - **Task 2:** the first 1 MB took 66 to 94 ms, and a whole MP3 of 6.6 MB 0.2 s.
 - **Task 3:** `F:\test\Beatfinder.exe` is stuck. Windows answers `STATUS_DELETE_PENDING` when it is opened, so it is deleted, but still open somewhere. No `Beatfinder.exe` is running, and `PcaSvc` is running as usual.
-- **Task 3:** McAfee (`mc-fw-host.exe`) kept the stick from being ejected four times on this day. That makes it the main suspect, but it is no proof.
-- Windows lists two other virus scanners as switched on, McAfee and ReasonLabs. Both may look at every file on the stick.
+- **Task 3:** McAfee (`mc-fw-host.exe`) kept the stick from being ejected five times on this day, twice of them since the restart at 20:27, and no other program did. So it has something open on the stick. Very likely it is the cause, but Windows only names the program and not the file.
+- **Task 3:** Process Explorer found nothing for `Beatfinder.exe`, but nothing for `McAfee` either, although a running program had a file of McAfee loaded. The search did not work, so this result does not count.
+- McAfee is the only virus scanner that is switched on. Windows still lists ReasonLabs too, but that is an old entry from 2024, it is not installed.
 
 ## Rules
 
