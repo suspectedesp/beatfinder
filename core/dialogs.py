@@ -22,7 +22,8 @@ def show_centered(window: tk.Toplevel, parent: tk.Misc) -> None:
     window.update_idletasks()
     x = parent.winfo_rootx() + (parent.winfo_width() - window.winfo_reqwidth()) // 2
     y = parent.winfo_rooty() + (parent.winfo_height() - window.winfo_reqheight()) // 3
-    window.geometry(f"+{max(x, 0)}+{max(y, 0)}")
+    # The virtual root spans all screens. One on the left of the main screen or above it has negative positions.
+    window.geometry(f"+{max(x, window.winfo_vrootx())}+{max(y, window.winfo_vrooty())}")
     darken_title_bar(window)
     window.deiconify()
 

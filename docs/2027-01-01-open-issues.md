@@ -174,10 +174,10 @@ number = rf"(?!{TRACK}{AFTER_TRACK}){NUMBER}"               # instead of NUMBER
 
 **How:** in `show_centered`, the smallest position is `window.winfo_vrootx()` and `window.winfo_vrooty()` instead of 0, as in `core/tooltip.py`. This covers every dialog that uses `show_centered`: New tag, Shortcuts, the question about updates and the update window.
 
-- [ ] Tests, with replaced `winfo_…` methods, because GitHub has only one screen:
+- [x] Tests, with replaced `winfo_…` methods, because GitHub has only one screen:
   - screens start at -1920, the main window is at -1000/90 with 800×600, the dialog is 200×100: `geometry` gets `+-700+256`
   - screens start at 0, the main window is partly outside at -500/-300, same sizes: `+0+0`
-- [ ] See the first one fail (the second is green from the start), implement, see them pass, commit
+- [x] See the first one fail (the second is green from the start), implement, see them pass, commit
 
 ### Task 8: Check and clean up
 
