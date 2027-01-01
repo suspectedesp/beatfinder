@@ -12,7 +12,8 @@ def save_package(target: Path, files: list[Path]) -> None:
     import shutil  # not at the top, both would delay the window on every program start
     import zipfile
 
-    unfinished = target.with_name(target.name + ".tmp")
+    # With its own number, because another Beatfinder may still be saving the same ZIP after its window was closed.
+    unfinished = target.with_name(f"{target.name}.{os.getpid()}.tmp")
     try:
         with zipfile.ZipFile(unfinished, "w", zipfile.ZIP_STORED) as package:  # audio hardly gets smaller
             for file in files:

@@ -1,6 +1,10 @@
 import os
+import shutil
+import subprocess
+import sys
 import time
 import zipfile
+from pathlib import Path
 
 import pytest
 
@@ -26,7 +30,7 @@ def test_contains_exactly_the_files_without_folders(tmp_path, beats):
     (tmp_path / "one/night 140bpm.flp").touch()
     save_package(tmp_path / "Beats.zip", beats)
     assert contents(tmp_path / "Beats.zip") == {file.name: file.read_bytes() for file in beats}
-    assert not (tmp_path / "Beats.zip.tmp").exists()
+    assert not list(tmp_path.glob("*.tmp"))
 
 
 @pytest.mark.parametrize("modified, stored", [(0, 1980), (-1e9, 1980), (1e10, 2107), (1e11, 2107)])  # 1970, 1938, 2286, 5138
@@ -51,7 +55,7 @@ def test_error_leaves_no_unfinished_file_and_keeps_the_old_zip(tmp_path, beats):
     with pytest.raises(FileNotFoundError):
         save_package(target, [*beats, tmp_path / "missing.mp3"])
     assert target.read_bytes() == b"old"
-    assert not (tmp_path / "Beats.zip.tmp").exists()
+    assert not list(tmp_path.glob("*.tmp"))
 
 
 def test_existing_zip_is_replaced(tmp_path, beats):
@@ -59,3 +63,21 @@ def test_existing_zip_is_replaced(tmp_path, beats):
     target.write_bytes(b"old")
     save_package(target, beats[:1])
     assert list(contents(target)) == ["night 140bpm.mp3"]
+
+
+def test_two_programs_can_save_the_same_zip_at_once(tmp_path, beats, monkeypatch):
+    """Beatfinder can be started again while it still saves one without its window, and it suggests the same name."""
+    target, copy, others = tmp_path / "Beats.zip", shutil.copyfileobj, []
+    code = "import sys; from pathlib import Path; from core.package import save_package; save_package(Path(sys.argv[1]), [Path(sys.argv[2])])"
+
+    def copy_while_another_one_saves(source, package, chunk):
+        copy(source, package, chunk)
+        if not others:
+            others.append(subprocess.run([sys.executable, "-c", code, target, beats[1]], cwd=Path(__file__).parents[1]).returncode)
+            others.append(list(contents(target)))
+
+    monkeypatch.setattr(shutil, "copyfileobj", copy_while_another_one_saves)
+    save_package(target, beats)
+    assert others == [0, [beats[1].name]]
+    assert contents(target) == {file.name: file.read_bytes() for file in beats}
+    assert not list(tmp_path.glob("*.tmp"))
