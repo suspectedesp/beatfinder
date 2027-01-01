@@ -19,6 +19,7 @@ from datetime import date
 from pathlib import Path
 
 from core import single
+from core.files import replace_text
 
 PROJECT = "https://github.com/suspectedesp/beatfinder"
 LATEST_RELEASE = "https://api.github.com/repos/suspectedesp/beatfinder/releases/latest"
@@ -65,12 +66,7 @@ def load_state(path: Path) -> UpdateState:
 
 
 def save_state(path: Path, state: UpdateState) -> None:
-    unfinished = path.with_name(path.name + ".tmp")
-    with unfinished.open("w", encoding="utf-8") as file:
-        file.write(json.dumps(asdict(state)) + "\n")
-        file.flush()
-        os.fsync(file.fileno())  # the stick may be pulled out right after
-    os.replace(unfinished, path)
+    replace_text(path, json.dumps(asdict(state)) + "\n")
 
 
 def may_check(path: Path, today: date) -> bool:

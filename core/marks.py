@@ -1,9 +1,9 @@
 import json
-import os
 from collections.abc import Callable
 from dataclasses import asdict, dataclass, field, replace
 from pathlib import Path
 
+from core.files import replace_text
 from core.fingerprint import KnownFile, Place, drive_name, is_gone, path_on_drive, read_file
 from core.groups import group_key, old_group_keys
 from core.parser import OLD_SPELLINGS
@@ -277,12 +277,7 @@ def _parse_file(entry: object) -> KnownFile:
 
 def _write(path: Path, marks: dict[str, Mark]) -> None:
     text = json.dumps({key: asdict(marks[key]) for key in sorted(marks)}, indent=2, ensure_ascii=False)
-    unfinished = path.with_name(path.name + ".tmp")
     try:
-        with unfinished.open("w", encoding="utf-8") as file:
-            file.write(text + "\n")
-            file.flush()
-            os.fsync(file.fileno())  # the stick may be pulled out right after
-        os.replace(unfinished, path)
+        replace_text(path, text + "\n")
     except OSError as error:
         raise MarksError(f"marks.json cannot be saved in this folder:\n{path.parent}") from error

@@ -1,6 +1,6 @@
 import pytest
 
-from core.parser import KEYS, parse_beat, parse_name, shown_folder, shown_name
+from core.parser import KEYS, beat_title, parse_beat, parse_name, shown_folder, shown_name
 
 
 @pytest.mark.parametrize("stem, expected", [
@@ -67,6 +67,20 @@ from core.parser import KEYS, parse_beat, parse_name, shown_folder, shown_name
     ("Track 12 - BPM 140 gm", (140, "gmin")),
     ("x bpm 1400", (None, None)),
     ("x 140 gmin", (None, "gmin")),
+    ("track 02.140bpm gmin", (140, "gmin")),
+    ("mix 12,140bpm gmin", (140, "gmin")),
+    ("02.140 bpm", (140, None)),
+    ("x 92,5bpm", (92, None)),
+    ("x 92.50bpm", (92, None)),
+    ("x 128.000bpm", (128, None)),
+    ("x 128.125bpm", (128, None)),
+    ("120.140bpm", (120, None)),
+    ("x 92.140bpm", (92, None)),
+    ("x 2026.140bpm", (None, None)),
+    ("v1.140bpm", (None, None)),
+    ("track 02.92bpm", (2, None)),
+    ("track 02.300bpm", (2, None)),
+    ("track 02.1400bpm", (2, None)),
 ])
 def test_parse_name(stem, expected):
     assert parse_name(stem) == expected
@@ -154,6 +168,7 @@ def test_every_parsed_key_is_in_keys(note):
     ("3 AM 140bpm gmin_2", "3 AM_2"),
     ("a major city 140bpm", "a major city"),
     ("x 92.5bpm gmin", "x 92.5bpm"),
+    ("track 02.140bpm gmin", "track 02."),
     ("Euro Million", "Euro Million"),
     ("140bpm gmin", "140bpm gmin"),
     ("140bpm gmin_2", "140bpm gmin_2"),
@@ -163,6 +178,10 @@ def test_every_parsed_key_is_in_keys(note):
 ])
 def test_shown_name_leaves_out_bpm_and_key(name, shown):
     assert shown_name(name) == shown
+
+
+def test_track_number_before_the_bpm_belongs_to_the_title():
+    assert beat_title("track 02.140bpm gmin") == "track02"
 
 
 @pytest.mark.parametrize("folder, name, shown", [

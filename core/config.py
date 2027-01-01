@@ -2,6 +2,8 @@ import json
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
+from core.files import replace_text
+
 
 class ConfigError(Exception):
     pass
@@ -73,7 +75,7 @@ def _read(path: Path) -> dict:
 
 def _write(path: Path, data: dict) -> None:
     try:
-        path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        replace_text(path, json.dumps(data, indent=2, ensure_ascii=False) + "\n")
     except OSError as error:
         raise ConfigError(
             f"config.json cannot be saved in this folder:\n{path.parent}\n\n"

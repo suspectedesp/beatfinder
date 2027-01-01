@@ -52,6 +52,32 @@ def test_a_name_that_is_taken_can_still_be_released_by_its_owner(name):
     release(name)  # without having it
 
 
+CLOSED_WHILE_SAVING = """
+import sys, threading
+from pathlib import Path
+from core import app
+
+def start(window, *_):
+    threading.Thread(target=sys.stdin.read).start()  # like a ZIP that is not finished yet
+    window.after(1, window.destroy)
+
+app.TITLE, app.App = sys.argv[1], start
+app.run(None, Path("config.json"))
+print("closed", flush=True)
+"""
+
+
+def test_name_is_free_as_soon_as_the_window_is_closed(name):
+    """The program can go on without its window until a ZIP is finished."""
+    with subprocess.Popen([sys.executable, "-c", CLOSED_WHILE_SAVING, name], cwd=PROJECT, text=True,
+                          stdin=subprocess.PIPE, stdout=subprocess.PIPE) as program:
+        assert "closed" in iter(lambda: program.stdout.readline().strip(), "")
+        assert claim_elsewhere(name) == "True"
+        assert program.poll() is None
+        program.stdin.close()
+        assert program.wait(10) == 0
+
+
 def test_minimized_window_is_restored(name):
     window = tk.Tk()
     try:

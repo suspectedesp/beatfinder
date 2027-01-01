@@ -236,6 +236,15 @@ def test_same_name_in_two_folders_lists_the_newest(tmp_path, age):
     assert [(beat.folder, beat.modified) for beat in beats] == [("Collabs", NOW)]
 
 
+def test_found_still_has_the_beats_that_are_hidden_as_duplicates(tmp_path):
+    touch_at(tmp_path, NOW - DAY, "Beats/X/alpha 140bpm gmin.mp3", "Beats/X/bravo 90bpm amin.mp3")
+    touch_at(tmp_path, NOW, "Beats/Y/alpha 140bpm gmin.mp3")
+    result = scan(tmp_path, make_config())
+    in_x = [[beat.name for beat in beats if beat.path.parent.name == "X"] for beats in (result.beats, result.found)]
+    assert in_x[0] == ["bravo 90bpm amin"]
+    assert sorted(in_x[1]) == ["alpha 140bpm gmin", "bravo 90bpm amin"]
+
+
 @pytest.mark.parametrize("mp3_age, winner", [
     (30 * DAY, "wav"),
     (11 * MINUTE, "wav"),
@@ -253,6 +262,18 @@ def test_new_export_as_mp3_and_wav_wins_over_an_old_mp3(tmp_path):
     touch_at(tmp_path, NOW - MINUTE, "Collabs/x.mp3")
     touch_at(tmp_path, NOW, "Collabs/x.wav")
     assert listed(tmp_path, folders=["Beats", "Collabs"]) == ["Collabs/x.mp3"]
+
+
+def test_hidden_macos_files_are_skipped(tmp_path):
+    touch(tmp_path, "Beats/night 140bpm.mp3", "Beats/._night 140bpm.mp3", "Beats/night 140bpm.flp", "Beats/._night 140bpm.flp")
+    result = scan(tmp_path, make_config())
+    assert names(result) == [beat.name for beat in result.found] == ["night 140bpm"]
+    assert result.projects == {tmp_path / "Beats": ["night 140bpm.flp"]}
+
+
+def test_other_files_that_start_with_a_dot_are_listed(tmp_path):
+    touch(tmp_path, "Beats/.night 140bpm.mp3")
+    assert names(scan(tmp_path, make_config())) == [".night 140bpm"]
 
 
 def test_projects_are_listed_per_folder(tmp_path):

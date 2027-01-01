@@ -18,6 +18,11 @@ SIGNS = str.maketrans("♯♭", "#b")
 MODES = {"min": "min", "maj": "maj", "mol": "min", "dur": "maj"}
 
 NUMBER = r"(\d{2,3})(?:[.,]\d+)?"
+NUMBER_START = r"(?<![\d.,])"
+# The BPM of "track 02.140bpm" is 140. Only 00 to 59 count as a track number, so "128.125bpm" still has decimals.
+TRACK, AFTER_TRACK = r"(?<!\d)[0-5]\d[.,]", r"[12]\d\d(?!\d)"
+NUMBER_OR_TRACK_START = rf"(?:{NUMBER_START}|(?<={TRACK})(?={AFTER_TRACK}))"
+NUMBER_BUT_NO_TRACK = rf"(?!{TRACK}{AFTER_TRACK}){NUMBER}"
 BETWEEN = r"(?:\s*|[_-])"
 SEPARATORS = " _-,;|"
 BRACKETS = {"(": ")", "[": "]"}
@@ -71,9 +76,9 @@ def _spelling(bpm: str, before_key: str, after_key: str, key: KeySpelling) -> Sp
     return Spelling(re.compile(bpm, re.IGNORECASE), tuple(re.compile(place, re.IGNORECASE) for place in places))
 
 
-def _number_first(between: str, key: KeySpelling) -> Spelling:
-    bpm = NUMBER + between + "b+pm"
-    return _spelling(r"(?<![\d.,])" + bpm, "b+pm+", bpm, key)
+def _number_first(between: str, key: KeySpelling, start: str = NUMBER_START, number: str = NUMBER) -> Spelling:
+    bpm = number + between + "b+pm"
+    return _spelling(start + bpm, "b+pm+", bpm, key)
 
 
 def _number_last(between: str, key: KeySpelling) -> Spelling:
@@ -85,13 +90,18 @@ Spellings = tuple[Spelling, ...]
 
 # The first one found in a name counts, so "140bpm 808" stays 140.
 SPELLINGS_BEFORE_AM_FIX: Spellings = (_number_first(BETWEEN, KEY_SPELLING), _number_last(BETWEEN, KEY_SPELLING))
-SPELLINGS: Spellings = tuple(replace(spelling, recognize_times=True) for spelling in SPELLINGS_BEFORE_AM_FIX)
+SPELLINGS_BEFORE_TRACK_FIX: Spellings = tuple(replace(spelling, recognize_times=True) for spelling in SPELLINGS_BEFORE_AM_FIX)
+SPELLINGS: Spellings = tuple(replace(spelling, recognize_times=True) for spelling in (
+    _number_first(BETWEEN, KEY_SPELLING, NUMBER_OR_TRACK_START, NUMBER_BUT_NO_TRACK),
+    _number_last(BETWEEN, KEY_SPELLING),
+))
 # What Beatfinder understood before, oldest first. Only needed to find stars and tags saved back then.
 # marks.json stores how many of these were already outdated, so only ever add to the end.
 OLD_SPELLINGS: tuple[Spellings, ...] = (
     (_number_first(r"\s*", OLD_KEY_SPELLING),),
     (_number_first(BETWEEN, OLD_KEY_SPELLING), _number_last(BETWEEN, OLD_KEY_SPELLING)),
     SPELLINGS_BEFORE_AM_FIX,
+    SPELLINGS_BEFORE_TRACK_FIX,
 )
 
 

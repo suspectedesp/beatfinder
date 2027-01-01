@@ -1836,7 +1836,7 @@ def test_scan_remembers_beats_marked_before_files_were_remembered(app, stick):
 def test_unsaved_carry_over_is_reported_and_beats_still_load(app, stick, errors, monkeypatch):
     add_beat(stick, "x bpm140 gmin", -1)
     (stick / "marks.json").write_text('{"xbpm140||gmin": {"favourite": true}}', encoding="utf-8")
-    monkeypatch.setattr("core.marks.os.replace", lambda *_: (_ for _ in ()).throw(PermissionError("locked")))
+    monkeypatch.setattr("core.files.os.replace", lambda *_: (_ for _ in ()).throw(PermissionError("locked")))
     rescan(app)
     assert len(errors) == 1 and "cannot be saved" in errors[0]
     assert stars(app) == ["★", "☆", "☆", "☆"]
@@ -2137,6 +2137,38 @@ def test_project_of_another_beat_in_the_same_folder_is_never_opened(app, stick, 
         assert can_open_project(app) is expected
     app.open_project()
     assert started == []
+
+
+def select(app, name):
+    app.tree.selection_set(next(row for row, beat in app.rows.items() if beat.name == name))
+    app.window.update()
+
+
+@pytest.mark.parametrize("projects, expected", [
+    (("bravo 90bpm amin.flp", "alpha 140bpm gmin.flp"), ["bravo 90bpm amin.flp"]),
+    (("alpha 140bpm gmin.flp",), []),
+])
+def test_project_of_a_beat_that_is_hidden_as_a_duplicate_is_never_opened(app, stick, started, projects, expected):
+    add_beat(stick, "alpha 140bpm gmin", 2, "X")
+    add_beat(stick, "bravo 90bpm amin", 2, "X")
+    add_beat(stick, "alpha 140bpm gmin", 1, "Y")
+    for days_old, name in zip((1, 0), projects):  # the project of alpha is the newest
+        add_project(stick, "X", name, days_old)
+    rescan(app)
+    select(app, "bravo 90bpm amin")
+    assert can_open_project(app) is bool(expected)
+    app.project_button.invoke()
+    assert started == expected
+
+
+def test_mp3_and_wav_of_one_beat_share_every_project_there(app, stick, started):
+    add_beat(stick, "night 140bpm gmin", 1, "N")
+    (stick / "Beats/N/night 140bpm gmin.wav").touch()
+    add_project(stick, "N", "whatever.flp")
+    rescan(app)
+    select(app, "night 140bpm gmin")
+    app.project_button.invoke()
+    assert started == ["whatever.flp"]
 
 
 def test_versions_in_one_folder_share_every_project_there(app, stick, versions, started):
@@ -2477,7 +2509,7 @@ def test_click_on_a_star_in_a_selection_changes_only_that_beat(app):
 
 
 def test_failed_save_leaves_all_selected_beats_unchanged(app, errors, monkeypatch):
-    monkeypatch.setattr("core.marks.os.replace", lambda *_: (_ for _ in ()).throw(PermissionError("locked")))
+    monkeypatch.setattr("core.files.os.replace", lambda *_: (_ for _ in ()).throw(PermissionError("locked")))
     press(app, "<Control-a>")
     press(app, "<f>")
     assert stars(app) == ["☆", "☆", "☆"] and len(errors) == 1
@@ -2762,7 +2794,7 @@ def cell_center(app, row, column):
 
 def move_mouse(app, row, column, right=0):
     x, y = cell_center(app, row, column)
-    app.tree.event_generate("<Motion>", x=x + right, y=y)
+    app.tree.event_generate("<Motion>", x=x + right, y=y, sendevent=True)
     app.window.update()
 
 
@@ -2773,8 +2805,14 @@ def rest(app, row, column):
 
 
 @pytest.fixture
-def short_delay(monkeypatch):
+def short_delay(app, monkeypatch):
     monkeypatch.setattr(app_module, "TOOLTIP_DELAY_MS", 20)
+    # Windows also reports the real mouse when a window opens under it. That would close the tooltip for good,
+    # so the list only gets the movements of the test, which are marked with sendevent.
+    tag = f"OnlyTheTest{app.window}"
+    for event in ("<Motion>", "<Leave>"):
+        app.tree.bind_class(tag, event, lambda event: None if event.send_event else "break")
+    app.tree.bindtags((tag, *app.tree.bindtags()))
 
 
 def let_a_tooltip_open(app):
@@ -2858,7 +2896,7 @@ def test_tooltip_opens_where_the_mouse_came_to_rest(app, short_delay):
     row = app.tree.get_children()[0]
     move_mouse(app, row, "name")
     x, y = cell_center(app, row, "name")
-    app.tree.event_generate("<Motion>", x=x + 40, y=y + 5)
+    app.tree.event_generate("<Motion>", x=x + 40, y=y + 5, sendevent=True)
     wait(app, lambda: app.tooltip.text)
     app.window.update()
     assert app.tooltip.window.winfo_rootx() == app.tree.winfo_rootx() + x + 40
@@ -2873,7 +2911,7 @@ def test_moving_within_a_cell_does_not_close_the_tooltip(app, short_delay):
 
 
 @pytest.mark.parametrize("end", [
-    lambda app: app.tree.event_generate("<Leave>"),
+    lambda app: app.tree.event_generate("<Leave>", sendevent=True),
     lambda app: app.tree.event_generate("<MouseWheel>", delta=-120),
     lambda app: press(app, "<space>"),
     lambda app: press(app, "<Down>"),
@@ -2900,7 +2938,7 @@ def test_pressing_the_mouse_closes_the_tooltip_and_dragging_still_works(app, sho
     x, y = cell_center(app, row, "name")
     app.tree.event_generate("<ButtonPress-1>", x=x, y=y)
     assert app.tooltip.text == ""
-    app.tree.event_generate("<B1-Motion>", x=x, y=y + 100)
+    app.tree.event_generate("<B1-Motion>", x=x, y=y + 100, sendevent=True)
     app.tree.event_generate("<ButtonRelease-1>", x=x, y=y + 100)
     assert dragged == ["Gameboy 160bpm bmin"]
 
