@@ -73,6 +73,8 @@ These spellings of the key are understood, in upper or lower case:
 | Major | `cmaj`, `cmajor`, `cdur` |
 | Between note and `min`, `moll`, `dur` … | nothing, a space, `-` or `_`, such as `C-Dur` |
 
+Before the BPM, `am` after a number belongs to the title. Beatfinder shows `3 AM 140bpm` as `3 AM` with no key. In `night am 140bpm`, `am` still means A minor.
+
 German note names such as `cis moll`, `es dur` or `h moll` are not understood. `b moll` and `b dur` do not count as a key either, because the German B is another note than the English one.
 
 The buttons below the fields narrow the list further: `★ Favourites`, `No BPM/key` (one of the two is missing) and `All tags`. `Clear` resets the fields, these filters and the hidden tags. If nothing is found, Beatfinder lists what is switched on, and `Clear search` below it does the same as `Clear`.

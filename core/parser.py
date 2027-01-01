@@ -1,5 +1,5 @@
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from functools import cache
 
 from core.text import normalize
@@ -55,6 +55,7 @@ class Spelling:
 
     bpm: re.Pattern
     key_places: tuple[re.Pattern, ...]
+    recognize_times: bool = False
 
 
 def _spelling(bpm: str, before_key: str, after_key: str, key: KeySpelling) -> Spelling:
@@ -83,12 +84,14 @@ def _number_last(between: str, key: KeySpelling) -> Spelling:
 Spellings = tuple[Spelling, ...]
 
 # The first one found in a name counts, so "140bpm 808" stays 140.
-SPELLINGS: Spellings = (_number_first(BETWEEN, KEY_SPELLING), _number_last(BETWEEN, KEY_SPELLING))
+SPELLINGS_BEFORE_AM_FIX: Spellings = (_number_first(BETWEEN, KEY_SPELLING), _number_last(BETWEEN, KEY_SPELLING))
+SPELLINGS: Spellings = tuple(replace(spelling, recognize_times=True) for spelling in SPELLINGS_BEFORE_AM_FIX)
 # What Beatfinder understood before, oldest first. Only needed to find stars and tags saved back then.
 # marks.json stores how many of these were already outdated, so only ever add to the end.
 OLD_SPELLINGS: tuple[Spellings, ...] = (
     (_number_first(r"\s*", OLD_KEY_SPELLING),),
     (_number_first(BETWEEN, OLD_KEY_SPELLING), _number_last(BETWEEN, OLD_KEY_SPELLING)),
+    SPELLINGS_BEFORE_AM_FIX,
 )
 
 
@@ -110,8 +113,14 @@ def parse_beat(stem: str, folder_name: str, spellings: Spellings = SPELLINGS) ->
 
 def _find_details(text: str, spellings: Spellings) -> tuple[re.Match | None, re.Match | None]:
     used = next((spelling for spelling in spellings if spelling.bpm.search(text)), spellings[0])
+    bpm = used.bpm.search(text)
     key = next((match for place in used.key_places if (match := place.search(text))), None)
-    return used.bpm.search(text), key
+    # Only the short "am" before the BPM can be a time. Keep "3 amin" and "140bpm am".
+    if (used.recognize_times and bpm and key and key.start("note") < bpm.start()
+            and "mode" not in key.groupdict() and key["note"].lower() == "a"
+            and re.search(r"(?:^|[\W_])\d+[\s_-]+$", text[:key.start("note")])):
+        key = None
+    return bpm, key
 
 
 def _key_name(match: re.Match) -> str:

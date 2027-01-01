@@ -130,6 +130,15 @@ def test_marks_from_before_a_key_spelling_was_known_are_kept(marks, old_entry, b
     assert list(json.loads(marks.path.read_text(encoding="utf-8"))) == ["x|140|g#min"]
 
 
+@pytest.mark.parametrize("name", ["3 AM 140bpm", "3 AM bpm140"])
+def test_marks_saved_when_am_in_a_time_was_a_key_are_kept(marks, name):
+    beat = make(name)
+    store(marks, {"3|140|amin": SAD | {"spellings": 2}})
+    marks.carry_over([beat])
+    assert marks.get(beat) == reload(marks).get(beat) == Mark(True, ("sad",))
+    assert list(json.loads(marks.path.read_text(encoding="utf-8"))) == ["3am|140|"]
+
+
 def test_marks_from_before_both_spellings_were_known_are_kept(marks):
     beat = make("x bpm140 g#moll")
     store(marks, {"x bpm140 g#moll": SAD})
