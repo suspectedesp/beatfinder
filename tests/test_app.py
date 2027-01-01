@@ -2794,7 +2794,7 @@ def cell_center(app, row, column):
 
 def move_mouse(app, row, column, right=0):
     x, y = cell_center(app, row, column)
-    app.tree.event_generate("<Motion>", x=x + right, y=y)
+    app.tree.event_generate("<Motion>", x=x + right, y=y, sendevent=True)
     app.window.update()
 
 
@@ -2805,8 +2805,14 @@ def rest(app, row, column):
 
 
 @pytest.fixture
-def short_delay(monkeypatch):
+def short_delay(app, monkeypatch):
     monkeypatch.setattr(app_module, "TOOLTIP_DELAY_MS", 20)
+    # Windows also reports the real mouse when a window opens under it. That would close the tooltip for good,
+    # so the list only gets the movements of the test, which are marked with sendevent.
+    tag = f"OnlyTheTest{app.window}"
+    for event in ("<Motion>", "<Leave>"):
+        app.tree.bind_class(tag, event, lambda event: None if event.send_event else "break")
+    app.tree.bindtags((tag, *app.tree.bindtags()))
 
 
 def let_a_tooltip_open(app):
@@ -2890,7 +2896,7 @@ def test_tooltip_opens_where_the_mouse_came_to_rest(app, short_delay):
     row = app.tree.get_children()[0]
     move_mouse(app, row, "name")
     x, y = cell_center(app, row, "name")
-    app.tree.event_generate("<Motion>", x=x + 40, y=y + 5)
+    app.tree.event_generate("<Motion>", x=x + 40, y=y + 5, sendevent=True)
     wait(app, lambda: app.tooltip.text)
     app.window.update()
     assert app.tooltip.window.winfo_rootx() == app.tree.winfo_rootx() + x + 40
@@ -2905,7 +2911,7 @@ def test_moving_within_a_cell_does_not_close_the_tooltip(app, short_delay):
 
 
 @pytest.mark.parametrize("end", [
-    lambda app: app.tree.event_generate("<Leave>"),
+    lambda app: app.tree.event_generate("<Leave>", sendevent=True),
     lambda app: app.tree.event_generate("<MouseWheel>", delta=-120),
     lambda app: press(app, "<space>"),
     lambda app: press(app, "<Down>"),
@@ -2932,7 +2938,7 @@ def test_pressing_the_mouse_closes_the_tooltip_and_dragging_still_works(app, sho
     x, y = cell_center(app, row, "name")
     app.tree.event_generate("<ButtonPress-1>", x=x, y=y)
     assert app.tooltip.text == ""
-    app.tree.event_generate("<B1-Motion>", x=x, y=y + 100)
+    app.tree.event_generate("<B1-Motion>", x=x, y=y + 100, sendevent=True)
     app.tree.event_generate("<ButtonRelease-1>", x=x, y=y + 100)
     assert dragged == ["Gameboy 160bpm bmin"]
 
