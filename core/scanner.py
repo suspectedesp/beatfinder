@@ -58,6 +58,8 @@ def scan(root: Path, config: Config) -> ScanResult:
             if names := [filename for filename in filenames if is_project(filename)]:
                 projects[folder] = names
             for filename in filenames:
+                if is_mac_file(filename):
+                    continue
                 path = folder / filename
                 if path.suffix[1:].lower() in config.extensions and not is_short(path.stem):
                     bpm, key = parse_beat(path.stem, folder.name)
@@ -98,7 +100,12 @@ def is_excluded(name: str, patterns: list[str]) -> bool:
 
 
 def is_project(filename: str) -> bool:
-    return filename.lower().endswith(".flp")
+    return filename.lower().endswith(".flp") and not is_mac_file(filename)
+
+
+def is_mac_file(filename: str) -> bool:
+    """macOS can put such a small hidden file next to every file on a stick. It has the same ending, but no sound or project."""
+    return filename.startswith("._")
 
 
 def is_short(stem: str) -> bool:

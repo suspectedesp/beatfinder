@@ -110,11 +110,11 @@ If you do not want to merge it, build the same on the branch. The four points un
 
 **How:** `scan` skips these files before it reads anything from their name. `is_project` returns `False` for them as well, because macOS also creates `._night.flp`. That goes a little further than the issue, otherwise Beatfinder could open such a file as the newest project.
 
-- [ ] Tests:
+- [x] Tests:
   - `night 140bpm.mp3` and `._night 140bpm.mp3`: only the first is listed, and `found` from task 2 does not contain the second either
   - `.night 140bpm.mp3` is still listed, only `._` counts
   - `._night 140bpm.flp` is not in `projects`, and `newest_project` ignores it even if it is the newest
-- [ ] See them fail, implement, see them pass, commit
+- [x] See them fail, implement, see them pass, commit
 
 ### Task 5: Read the BPM after a track number (#30, part 4)
 

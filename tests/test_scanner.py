@@ -264,6 +264,18 @@ def test_new_export_as_mp3_and_wav_wins_over_an_old_mp3(tmp_path):
     assert listed(tmp_path, folders=["Beats", "Collabs"]) == ["Collabs/x.mp3"]
 
 
+def test_hidden_macos_files_are_skipped(tmp_path):
+    touch(tmp_path, "Beats/night 140bpm.mp3", "Beats/._night 140bpm.mp3", "Beats/night 140bpm.flp", "Beats/._night 140bpm.flp")
+    result = scan(tmp_path, make_config())
+    assert names(result) == [beat.name for beat in result.found] == ["night 140bpm"]
+    assert result.projects == {tmp_path / "Beats": ["night 140bpm.flp"]}
+
+
+def test_other_files_that_start_with_a_dot_are_listed(tmp_path):
+    touch(tmp_path, "Beats/.night 140bpm.mp3")
+    assert names(scan(tmp_path, make_config())) == [".night 140bpm"]
+
+
 def test_projects_are_listed_per_folder(tmp_path):
     touch(tmp_path, "Beats/a/x 90bpm.mp3", "Beats/a/x.flp", "Beats/a/y.FLP", "Beats/a/z.flp.txt", "Beats/b/z.mp3",
           "Beats/Backup/old.flp")

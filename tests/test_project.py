@@ -64,6 +64,12 @@ def test_extension_in_capitals_counts(tmp_path):
     assert newest(tmp_path, "night 140bpm gmin", alone=True) == "night.FLP"
 
 
+@pytest.mark.parametrize("alone", [True, False])
+def test_hidden_macos_file_is_never_the_newest_project(tmp_path, alone):
+    save(tmp_path, "night 140bpm.flp", "._night 140bpm.flp")
+    assert newest(tmp_path, "night 140bpm gmin", alone) == "night 140bpm.flp"
+
+
 def test_only_projects_directly_in_the_folder_count(tmp_path):
     save(tmp_path, "Backup/night 140bpm gmin.flp", "night.flp.zip")
     (tmp_path / "folder.flp").mkdir()
