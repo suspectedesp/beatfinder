@@ -163,10 +163,10 @@ number = rf"(?!{TRACK}{AFTER_TRACK}){NUMBER}"               # instead of NUMBER
 
 **How:** `run` calls `release(TITLE)` from `core/single.py` right after `window.mainloop()`. After an update, `_start` has already released the name. Doing it twice is harmless.
 
-- [ ] **First on Windows:** save a large ZIP, close the window, start Beatfinder again. If it opens already, stop here and write that into the issue
-- [ ] Test, in a second Python process, because the name belongs to a process: `run` with a fake `App` that starts a non-daemon thread waiting for `stdin` and then destroys the window. While that process is still running, `claim_elsewhere(name)` is `"True"`. Then close its `stdin` and wait for it
-- [ ] `test_zip_is_finished_even_if_the_window_is_closed` stays green
-- [ ] See it fail, implement, see it pass, commit
+- [x] **First on Windows:** save a large ZIP, close the window, start Beatfinder again. If it opens already, stop here and write that into the issue
+- [x] Test, in a second Python process, because the name belongs to a process: `run` with a fake `App` that starts a non-daemon thread waiting for `stdin` and then destroys the window. While that process is still running, `claim_elsewhere(name)` is `"True"`. Then close its `stdin` and wait for it
+- [x] `test_zip_is_finished_even_if_the_window_is_closed` stays green
+- [x] See it fail, implement, see it pass, commit
 
 ### Task 7: Dialogs on the right screen (#30, part 2)
 

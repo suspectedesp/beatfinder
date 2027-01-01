@@ -29,7 +29,7 @@ from core.scanner import Beat, ScanError, ScanResult, scan
 from core.search import Query, is_hidden, parse_bpm_range, search
 from core.section import fit_section
 from core.shortcuts import show_shortcuts
-from core.single import claim, show_window
+from core.single import claim, release, show_window
 from core.theme import (
     ACCENT_LIGHT, BACKGROUND, FIELD, HOVER, MUTED, SELECTED, STRIPE, TEXT, darken_title_bar, load_theme,
 )
@@ -1563,3 +1563,4 @@ def run(root: Path | None, config_path: Path) -> None:
     window.deiconify()
     window.after(PRELOAD_DELAY_MS, preview.preload)
     window.mainloop()
+    release(TITLE)  # a ZIP may still be saved without the window, and Beatfinder can already be started again
