@@ -119,17 +119,8 @@ class Marks:
                 spellings.setdefault(tag.casefold(), tag)
         return [spellings[tag] for tag in sorted(spellings)]
 
-    def toggle_favourite(self, beat: Beat) -> None:
-        self.set_favourite([beat], not self.get(beat).favourite)
-
     def set_favourite(self, beats: list[Beat], favourite: bool) -> None:
         self._change(beats, lambda mark: replace(mark, favourite=favourite))
-
-    def add_tag(self, beat: Beat, tag: str) -> None:
-        self.set_tag([beat], tag, True)
-
-    def toggle_tag(self, beat: Beat, tag: str) -> None:
-        self.set_tag([beat], tag, not self.has_tag(beat, tag))
 
     def has_tag(self, beat: Beat, tag: str) -> bool:
         return " ".join(tag.split()).casefold() in (known.casefold() for known in self.get(beat).tags)

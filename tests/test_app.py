@@ -856,10 +856,10 @@ def test_progress_follows_the_preview(app):
     press(app, "<space>")
     app.preview.position = 65
     wait(app, lambda: times(app) == ("1:05", "3:20"))
-    assert app.progress.get() == pytest.approx(65 / 200)
+    assert app.progress_bar._progress == pytest.approx(65 / 200)
     press(app, "<space>")
     assert times(app) == ("–:––", "–:––")
-    assert app.progress.get() == 0
+    assert app.progress_bar._progress == 0
 
 
 def test_click_on_the_progress_bar_jumps(app):
@@ -888,7 +888,7 @@ def test_progress_bar_does_nothing_without_a_playing_beat(app):
     mouse(app, "<ButtonPress-1>", 0.5)
     mouse(app, "<ButtonRelease-1>", 0.5)
     assert app.preview.position == 0
-    assert app.progress.get() == 0
+    assert app.progress_bar._progress == 0
 
 
 def test_switching_beats_while_dragging_cancels_the_jump(app):
@@ -908,7 +908,7 @@ def test_unknown_length_is_not_seekable(app):
     mouse(app, "<ButtonPress-1>", 0.5)
     mouse(app, "<ButtonRelease-1>", 0.5)
     assert app.preview.position == 0
-    assert app.progress.get() == 0
+    assert app.progress_bar._progress == 0
 
 
 @pytest.fixture
@@ -1788,7 +1788,7 @@ def known_files(app):
 def test_star_and_tag_follow_a_beat_that_is_renamed_right_after_marking(app, stick, errors):
     file = fill(stick, "was geht 140bpm gmin")
     beat = app.rows[app.tree.get_children()[1]]
-    app.marks.toggle_tag(beat, "sad")
+    app.marks.set_tag([beat], "sad", True)
     app.toggle_favourite(beat)
     wait(app, lambda: known_files(app) == ["was geht 140bpm gmin.mp3"])
     file.rename(file.with_name("was geht jetzt 141bpm amin.mp3"))
@@ -1870,7 +1870,7 @@ def test_new_tag_is_offered_for_other_beats_and_can_be_filtered(app, monkeypatch
 @pytest.mark.parametrize("answer", [None, "  ", "SAD"])
 def test_new_tag_never_removes_one(app, monkeypatch, answer):
     beat = app.rows[app.tree.get_children()[0]]
-    app.marks.toggle_tag(beat, "sad")
+    app.marks.set_tag([beat], "sad", True)
     monkeypatch.setattr(app_module, "ask_tag", lambda _: answer)
     app.tag_menu(beat).invoke("end")
     assert app.marks.get(beat).tags == ("sad",)
@@ -1879,7 +1879,7 @@ def test_new_tag_never_removes_one(app, monkeypatch, answer):
 @pytest.mark.parametrize("answer", ["All tags", "all tags", " ALL  TAGS "])
 def test_name_of_the_filter_entry_is_rejected_as_a_new_tag(app, monkeypatch, errors, answer):
     beat = app.rows[app.tree.get_children()[0]]
-    app.marks.toggle_tag(beat, "sad")
+    app.marks.set_tag([beat], "sad", True)
     before = app.marks.path.read_bytes()
     monkeypatch.setattr(app_module, "ask_tag", lambda _: answer)
     app.tag_menu(beat).invoke("end")
@@ -1900,7 +1900,7 @@ def test_existing_tag_named_like_the_filter_entry_can_be_removed(app, stick, err
 
 def test_removing_the_last_use_of_a_tag_resets_its_filter(app):
     beat = app.rows[app.tree.get_children()[0]]
-    app.marks.toggle_tag(beat, "sad")
+    app.marks.set_tag([beat], "sad", True)
     app.tag.set("sad")
     settle(app)
     app.tag_menu(beat).invoke(0)
@@ -1978,7 +1978,7 @@ def test_impossible_file_dates_are_left_empty(modified, expected):
 
 
 def test_mouse_wheel_over_a_closed_dropdown_changes_nothing(app):
-    app.marks.add_tag(app.beats[0], "sad")
+    app.marks.set_tag([app.beats[0]], "sad", True)
     app._update_tag_filter()
     for dropdown in (app.key_filter, app.tag_filter):
         dropdown.event_generate("<MouseWheel>", delta=-120)
@@ -1990,7 +1990,7 @@ def tag_beats(app, *tags):
     """Gives the first beat the first tag and so on, None leaves one out."""
     for beat, tag in zip([app.rows[row] for row in app.tree.get_children()], tags):
         if tag:
-            app.marks.add_tag(beat, tag)
+            app.marks.set_tag([beat], tag, True)
     app._update_tag_filter()
 
 
@@ -2519,7 +2519,7 @@ def test_tag_menu_for_several_beats_shows_which_of_them_have_a_tag(app, menus):
     tag_beats(app, "all", "all", "some")
     tag_beats(app, None, "some")
     first, second, _ = app.tree.get_children()
-    app.marks.add_tag(app.beats[-1], "zero")
+    app.marks.set_tag([app.beats[-1]], "zero", True)
     click(app, first, "name")
     ctrl_click(app, second)
     press(app, "<t>")

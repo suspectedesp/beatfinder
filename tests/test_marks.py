@@ -26,24 +26,24 @@ def test_missing_file_means_no_marks_and_creates_nothing(marks):
 
 
 def test_marks_survive_a_restart_and_belong_to_every_version(marks):
-    marks.toggle_favourite(BEAT)
-    marks.toggle_tag(BEAT, "für Juli")
+    marks.set_favourite([BEAT], True)
+    marks.set_tag([BEAT], "für Juli", True)
     assert reload(marks).get(make("x 90bpm emin_2", folder="Other")) == Mark(True, ("für Juli",))
     assert "für Juli" in marks.path.read_text(encoding="utf-8")
 
 
 def test_removing_everything_removes_the_entry(marks):
-    for _ in range(2):
-        marks.toggle_favourite(BEAT)
-        marks.toggle_tag(BEAT, "sad")
+    for wanted in (True, False):
+        marks.set_favourite([BEAT], wanted)
+        marks.set_tag([BEAT], "sad", wanted)
     assert json.loads(marks.path.read_text(encoding="utf-8")) == {}
     assert marks.tags() == []
 
 
 def test_tags_keep_their_first_spelling(marks):
-    marks.toggle_tag(BEAT, "Sad")
-    marks.toggle_tag(make("y 90bpm emin"), "  sad ")
-    marks.toggle_tag(BEAT, "   ")
+    marks.set_tag([BEAT], "Sad", True)
+    marks.set_tag([make("y 90bpm emin")], "  sad ", True)
+    marks.set_tag([BEAT], "   ", True)
     assert marks.tags() == ["Sad"]
     assert marks.get(BEAT).tags == marks.get(make("y 90bpm emin")).tags == ("Sad",)
 
@@ -61,7 +61,7 @@ def test_broken_file_is_never_overwritten(marks, content, message):
         marks.load()
     assert str(error.value) == message
     with pytest.raises(MarksError):
-        marks.toggle_favourite(BEAT)
+        marks.set_favourite([BEAT], True)
     assert marks.path.read_text(encoding="utf-8") == content
 
 
@@ -80,23 +80,23 @@ def test_repaired_file_can_be_used_again(marks):
         marks.load()
     marks.path.write_text("{}", encoding="utf-8-sig")
     marks.load()
-    marks.toggle_favourite(BEAT)
+    marks.set_favourite([BEAT], True)
     assert reload(marks).get(BEAT).favourite is True
 
 
 def test_failed_save_changes_nothing(marks, monkeypatch):
-    marks.toggle_favourite(BEAT)
+    marks.set_favourite([BEAT], True)
     monkeypatch.setattr("core.files.os.replace", lambda *_: (_ for _ in ()).throw(PermissionError("locked")))
     with pytest.raises(MarksError, match="cannot be saved"):
-        marks.toggle_tag(BEAT, "sad")
+        marks.set_tag([BEAT], "sad", True)
     assert marks.get(BEAT) == Mark(True, ())
     assert reload(marks).get(BEAT) == Mark(True, ())
 
 
 def test_adding_a_tag_twice_keeps_it(marks):
-    marks.add_tag(BEAT, "sad")
-    marks.add_tag(BEAT, " SAD ")
-    marks.add_tag(BEAT, " ")
+    marks.set_tag([BEAT], "sad", True)
+    marks.set_tag([BEAT], " SAD ", True)
+    marks.set_tag([BEAT], " ", True)
     assert marks.get(BEAT).tags == ("sad",)
 
 
@@ -168,8 +168,8 @@ def test_marks_shared_by_beats_with_unknown_keys_are_kept_once_for_each_of_them(
     store(marks, {"x|140|": SAD | {"up_to_date": True}})
     marks.carry_over(beats)
     assert [reload(marks).get(beat) for beat in beats] == [Mark(True, ("sad",))] * 3
-    marks.toggle_favourite(minor)
-    marks.toggle_tag(minor, "sad")
+    marks.set_favourite([minor], False)
+    marks.set_tag([minor], "sad", False)
     again = reload(marks)
     again.carry_over(beats)
     assert again.get(minor) == Mark()
@@ -193,7 +193,7 @@ def test_removed_marks_do_not_come_back_with_the_next_scan(marks):
     plain, spelled = beats = [make("x gmin"), make("x gmin bpm140")]
     store(marks, {"x||gmin": {"favourite": True}})
     marks.carry_over(beats)
-    marks.toggle_favourite(spelled)
+    marks.set_favourite([spelled], False)
     again = reload(marks)
     again.carry_over(beats)
     assert again.get(plain).favourite is True and again.get(spelled) == Mark()
@@ -201,7 +201,7 @@ def test_removed_marks_do_not_come_back_with_the_next_scan(marks):
 
 def test_new_marks_are_never_carried_over(marks):
     plain, spelled = beats = [make("x gmin"), make("x gmin bpm140")]
-    marks.toggle_favourite(plain)
+    marks.set_favourite([plain], True)
     again = reload(marks)
     again.carry_over(beats)
     assert again.get(plain).favourite is True and again.get(spelled) == Mark()
@@ -212,7 +212,7 @@ def test_marks_wait_for_beats_that_are_not_there(marks):
     store(marks, entries)
     marks.carry_over([BEAT])
     assert json.loads(marks.path.read_text(encoding="utf-8")) == entries
-    marks.toggle_favourite(BEAT)
+    marks.set_favourite([BEAT], False)
     again = reload(marks)
     again.carry_over([make("x bpm140 gmin")])
     assert again.get(make("x bpm140 gmin")) == Mark(True, ("sad",))
@@ -267,7 +267,7 @@ def writes(monkeypatch):
 
 def test_a_star_for_several_beats_is_set_and_removed_in_one_write(marks, writes):
     beats = [BEAT, OTHER, THIRD]
-    marks.toggle_favourite(OTHER)
+    marks.set_favourite([OTHER], True)
     writes.clear()
     marks.set_favourite(beats, True)
     assert [reload(marks).get(beat).favourite for beat in beats] == [True] * 3 and len(writes) == 1
@@ -283,8 +283,8 @@ def test_two_versions_of_one_beat_count_once(marks):
 
 
 def test_a_tag_for_several_beats_keeps_other_tags_and_its_spelling(marks, writes):
-    marks.add_tag(BEAT, "Sad")
-    marks.add_tag(OTHER, "dark")
+    marks.set_tag([BEAT], "Sad", True)
+    marks.set_tag([OTHER], "dark", True)
     writes.clear()
     marks.set_tag([BEAT, OTHER], " sad ", True)
     assert [marks.get(beat).tags for beat in (BEAT, OTHER)] == [("Sad",), ("dark", "Sad")]

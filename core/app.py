@@ -170,7 +170,6 @@ class App:
         self.scan_status = tk.StringVar(window)
         self.player_title = tk.StringVar(window)
         self.player_details = tk.StringVar(window)
-        self.progress = tk.DoubleVar(window)
         self.elapsed = tk.StringVar(window, NO_TIME)
         self.total = tk.StringVar(window, NO_TIME)
 
@@ -956,13 +955,11 @@ class App:
         section = self.marked or self.preview.section
         self.progress_bar.show_section((section[0] / duration, section[1] / duration) if duration and section else None)
         if not duration:
-            self.progress.set(0)
             self.progress_bar.show_progress(0)
             self.elapsed.set(NO_TIME)
             self.total.set(NO_TIME)
             return
         position = self.preview.position if self.dragged_to is None else self.dragged_to * duration
-        self.progress.set(position / duration)
         self.progress_bar.show_progress(position / duration)
         self.elapsed.set(format_time(position))
         self.total.set(format_time(duration))
