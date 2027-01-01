@@ -128,7 +128,7 @@ def tagged(tmp_path):
     beats = make_beats("free 90bpm", "gone 100bpm", "for juli 110bpm", "gone juli 120bpm")
     for beat, tags in zip(beats, ((), ("used", "sad"), ("for Juli",), ("Used", "for Juli"))):
         for tag in tags:
-            marks.add_tag(beat, tag)
+            marks.set_tag([beat], tag, True)
     return lambda tag="", hidden=(): [
         beat.name for beat in search(beats, Query("", None, None, tag=tag, hidden=frozenset(hidden)), marks)]
 
@@ -141,7 +141,7 @@ def test_one_hidden_tag_is_enough_to_hide_a_beat(tagged):
 def test_upper_and_lower_case_do_not_matter_for_hidden_tags(tmp_path):
     marks = Marks(tmp_path / "marks.json")
     beats = make_beats("x 90bpm")
-    marks.add_tag(beats[0], "USED")
+    marks.set_tag([beats[0]], "USED", True)
     assert search(beats, Query("", None, None, hidden=frozenset({"used"})), marks) == []
 
 

@@ -50,9 +50,9 @@ class Library:
     def beat(self, name):
         return next(beat for beat in self.beats if beat.name == name)
 
-    def mark(self, name, tag="sad"):
-        self.marks.toggle_favourite(self.beat(name))
-        self.marks.toggle_tag(self.beat(name), tag)
+    def mark(self, name, tag="sad", wanted=True):
+        self.marks.set_favourite([self.beat(name)], wanted)
+        self.marks.set_tag([self.beat(name)], tag, wanted)
         self.remember()
 
     def __getitem__(self, name):
@@ -256,7 +256,7 @@ def test_marks_removed_after_a_rename_do_not_come_back(library):
     library.mark(OLD)
     library.rename(f"{OLD}_2", NEW)
     library.scan()
-    library.mark(NEW)  # toggles both off
+    library.mark(NEW, wanted=False)
     library.scan()
     assert library[OLD] == SAD and library[NEW] == Mark()
 
@@ -285,7 +285,7 @@ def test_entry_stays_while_an_excluded_version_still_belongs_to_it(library):
 
 
 def test_marks_are_combined_if_the_new_name_is_already_marked(marked):
-    marked.marks.toggle_tag(marked.beat("other 90bpm emin"), "dark")
+    marked.marks.set_tag([marked.beat("other 90bpm emin")], "dark", True)
     marked.remember()
     marked.rename(OLD, "other 90bpm emin_2")
     marked.scan()
@@ -337,7 +337,7 @@ def test_moved_marks_are_shown_even_if_they_cannot_be_saved(marked, monkeypatch)
 
 
 def test_fingerprints_that_cannot_be_saved_are_no_error(library, monkeypatch):
-    library.marks.toggle_favourite(library.beat(OLD))
+    library.marks.set_favourite([library.beat(OLD)], True)
     before = library.saved
     monkeypatch.setattr("core.files.os.replace", lambda *_: (_ for _ in ()).throw(PermissionError("locked")))
     library.remember()

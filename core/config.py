@@ -2,7 +2,7 @@ import json
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
-from core.files import replace_text
+from core.files import read_json, replace_text
 
 
 class ConfigError(Exception):
@@ -60,14 +60,7 @@ def _remember(path: Path, **changes: str) -> None:
 
 
 def _read(path: Path) -> dict:
-    try:
-        data = json.loads(path.read_text(encoding="utf-8-sig"))
-    except json.JSONDecodeError as error:
-        raise ConfigError(f"config.json has a mistake in line {error.lineno}, column {error.colno}.") from error
-    except UnicodeDecodeError as error:
-        raise ConfigError("config.json must be saved as UTF-8.") from error
-    except OSError as error:
-        raise ConfigError(f"config.json cannot be read: {error.strerror}") from error
+    data = read_json(path, ConfigError)
     if not isinstance(data, dict):
         raise ConfigError("config.json must start with { and end with }.")
     return data

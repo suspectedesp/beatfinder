@@ -1,7 +1,7 @@
 """Finds a newer Beatfinder.exe on GitHub, downloads it and restarts in it. Only the .exe updates itself.
 
 All imports are at the top: once the .exe is replaced, the running program can no longer load modules from it.
-See docs/auto-update.md for the rules.
+See docs/development.md for the rules.
 """
 import ctypes
 import hashlib
@@ -18,7 +18,7 @@ from dataclasses import asdict, dataclass
 from datetime import date
 from pathlib import Path
 
-from core import single
+from core import windows
 from core.files import replace_text
 
 PROJECT = "https://github.com/suspectedesp/beatfinder"
@@ -260,12 +260,12 @@ def _replace(program: Path) -> None:
 
 
 def _start(program: Path, arguments: list[str], name: str) -> None:
-    single.release(name)  # otherwise the new one would only bring this window to the front
+    windows.release(name)  # otherwise the new one would only bring this window to the front
     try:
         # Without the variable, the new program would use the temporary folder of this one, which is about to be deleted.
         subprocess.Popen([str(program), *arguments], env={**os.environ, "PYINSTALLER_RESET_ENVIRONMENT": "1"})
     except OSError:
-        single.claim(name)
+        windows.claim(name)
         raise
 
 
