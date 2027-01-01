@@ -1,6 +1,5 @@
 import ctypes
 import os
-import queue
 import random
 import sys
 import threading
@@ -10,6 +9,7 @@ from dataclasses import replace
 from datetime import date
 from pathlib import Path
 from tkinter import filedialog, messagebox, ttk
+from typing import Any
 
 from core.config import Config, ConfigError, load_config, remember_beats_folder, remember_updates
 from core.dialogs import Tooltip, UpdateWindow, ask_for_updates, ask_tag, is_blocked, show_shortcuts
@@ -142,7 +142,6 @@ class App:
         self.keeps_playing = False  # the selection was last changed by something that must not switch the preview
         self.scanning = False
         self.saving = 0  # how many beats are being written into a ZIP
-        self.zip_results: queue.Queue[Exception | None] = queue.Queue()
         self.search_job: str | None = None
         self.menu: tk.Menu | None = None
         self.closed = False
@@ -152,7 +151,6 @@ class App:
         self.update_thread: threading.Thread | None = None
         self.update_window: UpdateWindow | None = None
         self.hidden_tags: frozenset[str] = frozenset()  # in casefold
-        self.scan_results: queue.Queue[tuple[Path | None, ScanResult | Exception | None, FileCheck]] = queue.Queue()
 
         self.name = tk.StringVar(window)
         self.bpm = tk.StringVar(window)
@@ -430,10 +428,35 @@ class App:
         self.updates_allowed.set(self.config.check_for_updates == "yes")
         if self.updates_allowed.get():
             self._check_for_updates()
-        threading.Thread(target=self._scan, args=(self.config,), daemon=True).start()
-        self.window.after(QUEUE_POLL_MS, self._collect_scan)
+        config = self.config  # the answer about updates can replace it meanwhile
+        self._in_background(lambda: self._scan(config), self._show_scan)
 
-    def _scan(self, config: Config) -> None:
+    def _in_background(
+            self, work: Callable[[], Any], finish: Callable[[Any], None], look: Callable[[], None] = lambda: None,
+            daemon: bool = True,
+    ) -> threading.Thread:
+        """finish gets what work returns or raises, in the thread of the window. look runs until then."""
+        results = []
+
+        def run() -> None:
+            try:
+                results.append(work())
+            except Exception as error:  # without a result the window would wait forever
+                results.append(error)
+
+        def collect() -> None:
+            if thread.is_alive():
+                look()
+                self.window.after(QUEUE_POLL_MS, collect)
+            else:
+                finish(results[0])
+
+        thread = threading.Thread(target=run, daemon=daemon)
+        thread.start()
+        self.window.after(QUEUE_POLL_MS, collect)
+        return thread
+
+    def _scan(self, config: Config) -> tuple[Path | None, ScanResult | Exception | None, FileCheck]:
         folder, check = self.root, FileCheck()
         try:
             folder = folder or find_beats_folder(config, self.config_path.parent)
@@ -442,16 +465,12 @@ class App:
                 check = self.marks.check(result.beats)
             if result and not folder.is_dir():
                 result, check = None, FileCheck()  # the stick was pulled out, what was found until then is no longer there
-        except Exception as error:  # without a result the window would wait forever
+        except Exception as error:  # the message about it names the folder
             result = error
-        self.scan_results.put((folder, result, check))
+        return folder, result, check
 
-    def _collect_scan(self) -> None:
-        try:
-            self.beats_folder, result, check = self.scan_results.get_nowait()
-        except queue.Empty:
-            self.window.after(QUEUE_POLL_MS, self._collect_scan)
-            return
+    def _show_scan(self, scanned: tuple[Path | None, ScanResult | Exception | None, FileCheck]) -> None:
+        self.beats_folder, result, check = scanned
         if isinstance(result, Exception):
             self._finish_scan(f"{self._loaded()} · Scan failed")
             self._show_error(f"The folders could not be searched:\n{describe_error(result)}")
@@ -483,17 +502,12 @@ class App:
 
     def _remember_files(self, beats: list[Beat]) -> None:
         """Marked beats can only be found under a new name if their files were read before."""
-        found: dict[Beat, KnownFile] = {}
-        reader = threading.Thread(target=lambda: found.update(self.marks.read_new_files(beats)), daemon=True)
-        reader.start()
 
-        def collect() -> None:
-            if reader.is_alive():
-                self.window.after(QUEUE_POLL_MS, collect)
-            else:
+        def finish(found: dict[Beat, KnownFile] | Exception) -> None:
+            if not isinstance(found, Exception):  # otherwise the next scan tries again
                 self.marks.remember(found)
 
-        self.window.after(QUEUE_POLL_MS, collect)
+        self._in_background(lambda: self.marks.read_new_files(beats), finish)
 
     def _describe_problem(self, result: ScanResult | None) -> str:
         if result:
@@ -1179,30 +1193,18 @@ class App:
             self._show_error("The name has to end in .zip.")  # it could be a beat, and that would be replaced
             return
 
-        def write() -> None:
-            try:
-                save_package(target, files)
-                self.zip_results.put(None)
-            except Exception as error:  # without a result the button would stay greyed out
-                self.zip_results.put(error)
+        def finish(result: Any) -> None:
+            self.saving = 0
+            self._show_selected_count()
+            if isinstance(result, Exception):
+                self._show_error(f"The ZIP could not be saved:\n{describe_error(result)}")
+            else:
+                show_in_explorer(target)
 
         self.saving = len(files)
         self._show_selected_count()
-        threading.Thread(target=write).start()  # no daemon, so that the ZIP is finished even if the window is closed
-        self.window.after(QUEUE_POLL_MS, self._collect_zip, target)
-
-    def _collect_zip(self, target: Path) -> None:
-        try:
-            error = self.zip_results.get_nowait()
-        except queue.Empty:
-            self.window.after(QUEUE_POLL_MS, self._collect_zip, target)
-            return
-        self.saving = 0
-        self._show_selected_count()
-        if error:
-            self._show_error(f"The ZIP could not be saved:\n{describe_error(error)}")
-        else:
-            show_in_explorer(target)
+        # No daemon, so that the ZIP is finished even if the window is closed.
+        self._in_background(lambda: save_package(target, files), finish, daemon=False)
 
     @staticmethod
     def _beat_or_beats(beats: list[Beat]) -> str:
@@ -1262,35 +1264,21 @@ class App:
             return
         self.update_checked = True
         stopper = self.update_stopper = Stopper()
-        found: list[Release | None] = []
 
-        def ask() -> None:
-            found.append(check(self.config_path.with_name("update.json"), VERSION, date.today(), stopper))
+        def ask() -> Release | None:
+            return check(self.config_path.with_name("update.json"), VERSION, date.today(), stopper)
 
-        def finish() -> None:
-            if not found or not found[0] or stopper.stopped:
+        def finish(found: Release | Exception | None) -> None:
+            if not found or isinstance(found, Exception) or stopper.stopped:
                 return
-            self.found_update = found[0]
+            self.found_update = found
             self.update_button.configure(text=f"Update to {self.found_update.version}")
             if self._is_busy():
                 self.update_button.grid()
             else:
                 self.start_update()
 
-        self._run_update(ask, finish)
-
-    def _run_update(self, work: Callable[[], None], finish: Callable[[], None], look: Callable[[], None] = lambda: None) -> None:
-        thread = self.update_thread = threading.Thread(target=work, daemon=True)
-        thread.start()
-
-        def collect() -> None:
-            if thread.is_alive():
-                look()
-                self.window.after(QUEUE_POLL_MS, collect)
-            else:
-                finish()
-
-        self.window.after(QUEUE_POLL_MS, collect)
+        self.update_thread = self._in_background(ask, finish)
 
     def _is_busy(self) -> bool:
         """Nothing may appear or restart now without a click."""
@@ -1304,17 +1292,13 @@ class App:
         self.update_button.grid_remove()
         stopper = self.update_stopper = Stopper()
         received = 0
-        errors: list[Exception] = []
 
         def count_bytes(number: int) -> None:
             nonlocal received
             received = number
 
         def load() -> None:
-            try:
-                download(release, part_of(self.program), stopper, count_bytes)
-            except Exception as error:  # without a result the window would wait forever
-                errors.append(error)
+            download(release, part_of(self.program), stopper, count_bytes)
 
         def close_window() -> None:
             self.update_window = None
@@ -1324,18 +1308,18 @@ class App:
             if self.update_window and received:
                 self.update_window.show_progress(received, release.size)
 
-        def finish() -> None:
+        def finish(result: Any) -> None:
             if stopper.stopped:
                 delete_part(self.program)  # it may have been complete already
-            elif not errors:
+            elif not isinstance(result, Exception):
                 self._restart(release)
-            elif isinstance(errors[0], WriteProtected):
+            elif isinstance(result, WriteProtected):
                 self.update_window.show_failure(NOT_WRITABLE, lambda: os.startfile(f"{PROJECT}/releases/latest"))
             else:
                 self.update_window.show_failure(NOT_DOWNLOADED)
 
         self.update_window = UpdateWindow(self.window, VERSION, release.version, close_window)
-        self._run_update(load, finish, look)
+        self.update_thread = self._in_background(load, finish, look)
 
     def _restart(self, release: Release) -> None:
         """After install, this program can no longer load modules, so it has to end at once."""

@@ -2663,6 +2663,17 @@ def held_zip(monkeypatch):
     release.set()
 
 
+def test_background_work_that_fails_still_ends(app):
+    error, results = OSError("x"), []
+
+    def work():
+        raise error
+
+    app._in_background(work, results.append)
+    wait(app, lambda: results)
+    assert results == [error]
+
+
 def saved(app):
     wait(app, lambda: not app.saving)
 
