@@ -11,36 +11,29 @@ from datetime import date
 from pathlib import Path
 from tkinter import filedialog, messagebox, ttk
 
-from core.clipboard import copy_files
 from core.config import Config, ConfigError, load_config, remember_beats_folder, remember_updates
-from core.dialogs import ask_tag, is_blocked
-from core.dragging import drag_files
-from core.explorer import show_in_explorer
+from core.dialogs import Tooltip, UpdateWindow, ask_for_updates, ask_tag, is_blocked, show_shortcuts
+from core.files import save_package
 from core.fingerprint import KnownFile
-from core.fit import Fitter
 from core.groups import Group, group_beats, group_key, sort_groups
 from core.location import drive_id, find_beats_folder
 from core.marks import FileCheck, Marks, MarksError
-from core.package import save_package
 from core.parser import KEYS, shown_folder, shown_name
 from core.preview import Preview, PreviewError
 from core.project import belonging, newest_project, start_project
 from core.scanner import Beat, ScanError, ScanResult, scan
 from core.search import Query, is_hidden, parse_bpm_range, search
-from core.section import fit_section
-from core.shortcuts import show_shortcuts
-from core.single import claim, release, show_window
+from core.text import Fitter
 from core.theme import (
     ACCENT_LIGHT, BACKGROUND, FIELD, HOVER, MUTED, SELECTED, STRIPE, TEXT, darken_title_bar, load_theme,
 )
-from core.tooltip import Tooltip
 from core.update import (
     PROJECT, Release, Stopper, UpdateError, WriteProtected, check, delete_old, delete_part, download, install, part_of,
     running_program,
 )
-from core.update_window import UpdateWindow, ask_for_updates
 from core.version import VERSION
-from core.waveform import Waveform, WaveformBar
+from core.waveform import Waveform, WaveformBar, fit_section
+from core.windows import claim, copy_files, drag_files, release, show_in_explorer, show_window
 
 TITLE = "Beatfinder"
 SEARCH_DELAY_MS = 50

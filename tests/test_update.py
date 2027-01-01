@@ -359,8 +359,8 @@ def program(request, tmp_path):
 @pytest.fixture
 def lock(monkeypatch):
     calls = []
-    monkeypatch.setattr(update.single, "release", lambda name: calls.append(("release", name)))
-    monkeypatch.setattr(update.single, "claim", lambda name: calls.append(("claim", name)))
+    monkeypatch.setattr(update.windows, "release", lambda name: calls.append(("release", name)))
+    monkeypatch.setattr(update.windows, "claim", lambda name: calls.append(("claim", name)))
     return calls
 
 
