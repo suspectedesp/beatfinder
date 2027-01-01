@@ -9,9 +9,9 @@ from pathlib import Path, PurePath
 
 CF_HDROP = 15  # a list of files, the same as Explorer uses
 GMEM_MOVEABLE = 2
-HEADER = struct.Struct("<IiiII")
-ATTEMPTS = 10
-RETRY_SECONDS = 0.02
+DROP_HEADER = struct.Struct("<IiiII")
+CLIPBOARD_ATTEMPTS = 10
+CLIPBOARD_RETRY_SECONDS = 0.02
 
 DROPEFFECT_COPY = 1
 
@@ -31,7 +31,7 @@ _names: dict[str, int] = {}  # the open mutex of each name that this program has
 
 
 def file_list(*paths: Path) -> bytes:
-    header = HEADER.pack(HEADER.size, 0, 0, 0, 1)  # where the paths start, no drop position, paths in Unicode
+    header = DROP_HEADER.pack(DROP_HEADER.size, 0, 0, 0, 1)  # where the paths start, no drop position, paths in Unicode
     ended = "".join(f"{path.absolute()}\0" for path in paths)
     return header + f"{ended}\0".encode("utf-16-le")
 
@@ -69,9 +69,9 @@ def copy_files(paths: list[Path], window: int) -> None:
 
 def _open(user32: ctypes.WinDLL, window: int) -> None:
     """Only one program can use the clipboard at a time, usually just for a moment."""
-    for attempt in range(ATTEMPTS):
+    for attempt in range(CLIPBOARD_ATTEMPTS):
         if attempt:
-            time.sleep(RETRY_SECONDS)
+            time.sleep(CLIPBOARD_RETRY_SECONDS)
         if user32.OpenClipboard(window):
             return
     raise ctypes.WinError(ctypes.get_last_error())

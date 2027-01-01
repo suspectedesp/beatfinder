@@ -7,7 +7,7 @@ from tkinter import ttk
 from core.theme import BACKGROUND, BORDER, darken_title_bar, load_theme
 from core.version import VERSION
 
-CLASS = "Shortcuts"  # how an open window is found again
+SHORTCUTS_CLASS = "Shortcuts"  # how an open window is found again
 SHORTCUTS = (
     ("Space", "Play / stop"),
     ("Up / down", "Change the beat"),
@@ -24,12 +24,12 @@ SHORTCUTS = (
     ("F1", "Show this list"),
 )
 
-QUESTION = "Look for updates once a day?"
-EXPLANATION = (
+UPDATE_QUESTION = "Look for updates once a day?"
+UPDATE_EXPLANATION = (
     "Beatfinder then asks GitHub for the newest version when you start it. "
     "GitHub sees your IP address, as with any website. Nothing about you or your beats is sent."
 )
-WIDTH = 24  # lines of text
+UPDATE_WIDTH = 24  # lines of text
 
 
 def new_window(parent: tk.Misc, title: str, class_name: str = "Toplevel") -> tk.Toplevel:
@@ -120,12 +120,12 @@ def show_shortcuts(
 ) -> tk.Toplevel:
     """Without waiting for it to be closed, so that Beatfinder can be used beside it."""
     for window in parent.winfo_children():
-        if window.winfo_class() == CLASS:
+        if window.winfo_class() == SHORTCUTS_CLASS:
             window.lift()
             window.focus_set()
             return window
     line = load_theme(parent).line
-    window = new_window(parent, "Shortcuts", CLASS)
+    window = new_window(parent, "Shortcuts", SHORTCUTS_CLASS)
     for row, (keys, effect) in enumerate(SHORTCUTS):
         gap = line // 3 if row else 0
         ttk.Label(window, text=keys).grid(row=row, column=0, sticky="w", pady=(gap, 0))
@@ -155,8 +155,8 @@ def ask_for_updates(parent: tk.Misc) -> bool:
         answers.append(allowed)
         window.destroy()
 
-    ttk.Label(window, text=QUESTION).grid(row=0, column=0, columnspan=2, sticky="w")
-    ttk.Label(window, text=EXPLANATION, style="MutedBody.TLabel", wraplength=line * WIDTH).grid(
+    ttk.Label(window, text=UPDATE_QUESTION).grid(row=0, column=0, columnspan=2, sticky="w")
+    ttk.Label(window, text=UPDATE_EXPLANATION, style="MutedBody.TLabel", wraplength=line * UPDATE_WIDTH).grid(
         row=1, column=0, columnspan=2, sticky="w", pady=(line // 2, line))
     window.columnconfigure(0, weight=1)
     yes = ttk.Button(window, text="Yes", command=lambda: answer(True))
@@ -178,10 +178,10 @@ class UpdateWindow:
         line = load_theme(parent).line
         self.on_close = on_close
         window = self.window = new_window(parent, "Updating…")
-        window.columnconfigure(0, weight=1, minsize=line * WIDTH)
+        window.columnconfigure(0, weight=1, minsize=line * UPDATE_WIDTH)
         self.status = tk.StringVar(window, "Downloading…")
         ttk.Label(window, text=f"Beatfinder {current} → {new}").grid(row=0, column=0, columnspan=2, sticky="w")
-        ttk.Label(window, textvariable=self.status, style="MutedBody.TLabel", wraplength=line * WIDTH).grid(
+        ttk.Label(window, textvariable=self.status, style="MutedBody.TLabel", wraplength=line * UPDATE_WIDTH).grid(
             row=1, column=0, columnspan=2, sticky="w", pady=(line // 2, 0))
         self.bar = ttk.Progressbar(window, maximum=100)
         self.bar.grid(row=2, column=0, columnspan=2, sticky="ew", pady=(line // 2, 0))
