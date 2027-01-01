@@ -56,9 +56,9 @@ It was only read for this plan, not run. It looks complete:
 
 Known and accepted: `night 2 am 140bpm` has no key any more either. The issue decides it this way, because the time and the key cannot be told apart there.
 
-- [ ] **You:** the tests on GitHub are waiting for your approval, because it is the first contribution of 4onv. Read the changes, then click `Approve and run workflows`
-- [ ] **You:** if they are green, merge it. This closes #29
-- [ ] Create `fix/open-issues` from the new `main`
+- [x] **You:** the tests on GitHub are waiting for your approval, because it is the first contribution of 4onv. Read the changes, then click `Approve and run workflows`
+- [x] **You:** if they are green, merge it. This closes #29
+- [x] Create `fix/open-issues` from the new `main`
 
 If you do not want to merge it, build the same on the branch. The four points under "Done when" in #29 are the spec.
 
@@ -147,13 +147,13 @@ number = rf"(?!{TRACK}{AFTER_TRACK}){NUMBER}"               # instead of NUMBER
 - The issue wants to do this together with #29, so that there is only one new entry. Two entries are safer: whoever starts `main` in between saves marks with the number of the first one.
 - The list then shows `track 02.` with the dot. That is fine.
 
-- [ ] Tests:
+- [x] Tests:
   - every row of the table, in `test_parser.py`
   - the title of `track 02.140bpm gmin` is `track02`
   - `marks.json` with `track|2|gmin` and `"spellings": 3`: star and tags are kept after `carry_over` and after loading again, and the only entry is `track02|140|gmin`
   - `3 AM 140bpm` still has no key, and its marks from before task 1 are kept
-- [ ] One sentence about the track number in the README, where the BPM spellings are listed
-- [ ] See them fail, implement, see them pass, commit
+- [x] One sentence about the track number in the README, where the BPM spellings are listed
+- [x] See them fail, implement, see them pass, commit
 
 ### Task 6: Start again while a ZIP is being saved (#30, part 1)
 

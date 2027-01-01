@@ -139,6 +139,14 @@ def test_marks_saved_when_am_in_a_time_was_a_key_are_kept(marks, name):
     assert list(json.loads(marks.path.read_text(encoding="utf-8"))) == ["3am|140|"]
 
 
+def test_marks_saved_when_a_track_number_was_the_bpm_are_kept(marks):
+    beat = make("track 02.140bpm gmin")
+    store(marks, {"track|2|gmin": SAD | {"spellings": 3}})
+    marks.carry_over([beat])
+    assert marks.get(beat) == reload(marks).get(beat) == Mark(True, ("sad",))
+    assert list(json.loads(marks.path.read_text(encoding="utf-8"))) == ["track02|140|gmin"]
+
+
 def test_marks_from_before_both_spellings_were_known_are_kept(marks):
     beat = make("x bpm140 g#moll")
     store(marks, {"x bpm140 g#moll": SAD})

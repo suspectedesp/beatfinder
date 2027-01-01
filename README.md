@@ -62,7 +62,7 @@ Fill in one or more fields. Several fields apply together.
 | BPM TO | `130` and `150` | With both fields filled in: everything from 130 to 150, both ends included. Alone: everything up to this BPM. Decimals work as in `BPM`. |
 | Key | `f#min` | Choose from the list. Flat keys are shown as sharps (`bbmin` is `a#min`). |
 
-BPM and key come from the file name, such as `night drive 140bpm f#min.mp3`. `140 bpm`, `140-bpm`, `140_bpm`, `bpm140` and `BPM 140` work too, but a number without `bpm` does not count. If they are missing there, the folder name counts, as long as it matches the beat.
+BPM and key come from the file name, such as `night drive 140bpm f#min.mp3`. `140 bpm`, `140-bpm`, `140_bpm`, `bpm140` and `BPM 140` work too, but a number without `bpm` does not count. In `track 02.140bpm`, `02.` is a track number and the BPM is 140. If they are missing there, the folder name counts, as long as it matches the beat.
 
 These spellings of the key are understood, in upper or lower case:
 
