@@ -143,6 +143,8 @@ The bar at the bottom shows how far the beat has played. Click it to jump to a p
 ## What is not shown
 
 - Folders from `exclude_folders`
+- Folders with exported tracks or old versions: those called `Audio`, and those with `Backup`, `Backups`, `Stem` or `Stems` as the last word, such as `Drum Stems`. A number, date or `v2` may follow (`Backup 2026-12-29`). `Backup Plan 140bpm gmin` and `3D Audio` are searched. If your beats are in such a folder, add it to `search_folders` or choose it as the beat folder.
+- Stem files, which have `stem` or `stems` as the last word of the name (`night drive 140bpm stems.wav`). A number or `v2` may follow (`night drive 140bpm stem 3.wav`). Anywhere else it is part of the title, so `Stem Player 140bpm gmin.mp3` is listed.
 - YouTube Shorts, which are files with `SHORT` in capital letters at the end of the name (`Destiny_SHORT.mp3`). A version number may follow (`Destiny_SHORT_2.mp3`). Anywhere else `SHORT` is part of the title, so `LIFE IS SHORT 140bpm gmin.mp3` is listed.
 - Duplicate file names: each name is listed only once, with its newest file, no matter which folder it is in. If a beat exists as mp3 and wav, the mp3 is listed, unless it is more than 10 minutes older than the wav.
 
@@ -173,7 +175,7 @@ You do not have to change anything here. Beatfinder creates the file on the firs
 | `beats_folder`, `beats_drive` | empty | Where your beats are. The `Beat folder…` button sets both. If you change `beats_folder` by hand, set `beats_drive` to `""` and write the path with `/`, such as `D:/Music`. |
 | `check_for_updates` | empty | `yes` or `no`, only for `Beatfinder.exe`. Empty means that it has not asked yet, see [Updates and privacy](#updates-and-privacy). |
 | `search_folders` | `[]` | Search only these folders inside the beat folder, such as `["Beats", "Collabs"]`. Empty means everything. |
-| `exclude_folders` | `Backup`, `Samples`, `Stem*`, `Vocal Stems`, `Recorded` | Subfolders to skip, no matter how deep. Case, spaces and symbols do not matter: `FL25 Beats` matches `FL 25 Beats`, but not `FL 25.2 Beats`. With `*` at the end, the beginning counts: `Stem*` also matches `!STEMS OLD`. |
+| `exclude_folders` | `Backup`, `Samples`, `Stem*`, `Vocal Stems`, `Recorded` | Subfolders to skip, no matter how deep. Case, spaces and symbols do not matter: `FL25 Beats` matches `FL 25 Beats`, but not `FL 25.2 Beats`. With `*` at the end, the beginning counts: `Stem*` also matches `!STEMS OLD`. Audio, backup and stem folders are always skipped, see [What is not shown](#what-is-not-shown). |
 | `extensions` | `mp3`, `wav`, `flac`, `ogg` | File types. If files with the same name were changed at most 10 minutes apart, the first type in the list wins. Otherwise the newest file wins. |
 
 If `Beatfinder.exe` lies right next to one of the `search_folders`, it searches there without asking.

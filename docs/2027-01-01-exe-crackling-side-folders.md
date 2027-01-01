@@ -36,7 +36,7 @@ Only by reading, nothing was changed.
 - Beatfinder never changes a beat.
 - Do not change `normalize`, `beat_title` or what `parse_name` returns. Stars and tags in `marks.json` depend on them.
 - Ask me before anything is copied to, renamed on or deleted from the stick.
-- Run `test_app`, `test_dialogs`, `test_single`, `test_tooltip` and `test_shortcuts` in one process, they hang otherwise. Run all tests once before you start, to know what is red already.
+- Run `test_app`, `test_dialogs`, `test_single`, `test_tooltip`, `test_shortcuts` and `test_update_window` in one process, they hang otherwise. Run all tests once before you start, to know what is red already.
 - Do not push, merge or release without asking me.
 
 ## Review focus
@@ -92,7 +92,7 @@ STEM_FILE = re.compile(rf"(?:.*[\W\d_])?stems?{END}", re.IGNORECASE)  # without 
 - The beat folder itself and everything in `search_folders` are never skipped, as today. That is the way out for someone with beats in `Audio`: add it to `search_folders`, or choose it as the beat folder. No new setting.
 - Stars and tags of beats that disappear from the list stay in `marks.json`.
 
-- [ ] Tests:
+- [x] Tests:
   - every name of the table, as a parametrized `test_is_side_folder`
   - every name of the second table, as a parametrized `test_is_stem_file`
   - `night 140bpm gmin.mp3` next to `night 140bpm gmin stems.wav`: only the first is in `beats` and in `found`
@@ -100,10 +100,10 @@ STEM_FILE = re.compile(rf"(?:.*[\W\d_])?stems?{END}", re.IGNORECASE)  # without 
   - `Audio` in `search_folders`: its beats are listed, but not those in `Audio/Backup`
   - a `.flp` in `Backups` is not in `projects`
   - the existing scanner and config tests stay green unchanged
-- [ ] See them fail, implement, see them pass
-- [ ] README: name the built-in folders and the way out under `What is not shown`, and mention them in the row of `exclude_folders`. Name the stem files there too, with an example
+- [x] See them fail, implement, see them pass
+- [x] README: name the built-in folders and the way out under `What is not shown`, and mention them in the row of `exclude_folders`. Name the stem files there too, with an example
 - [ ] Ask me, then add `Renders` to `exclude_folders` in my own `config.json`, the one in the project and the one in `dist`. Today no listed beat is in such a folder
-- [ ] Commit: `always skip audio and backup folders and stems`
+- [x] Commit: `always skip audio and backup folders and stems`
 
 **Not built in:** `Renders`. I have no finished beats in there, but other people who use Beatfinder may. That is why it only goes into my own `config.json`.
 

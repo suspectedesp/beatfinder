@@ -4,7 +4,7 @@ import sys
 import pytest
 
 from core.config import Config
-from core.scanner import Beat, ScanError, is_excluded, is_short, scan
+from core.scanner import Beat, ScanError, is_excluded, is_short, is_side_folder, is_stem_file, scan
 
 NOW = 1798455600
 MINUTE = 60
@@ -215,6 +215,85 @@ def test_is_short(stem, expected):
 def test_shorts_are_skipped(tmp_path):
     touch(tmp_path, "Beats/Destiny_SHORT.mp3", "Beats/Destiny.mp3")
     assert names(scan(tmp_path, make_config())) == ["Destiny"]
+
+
+@pytest.mark.parametrize("name, expected", [
+    ("Audio", True),
+    ("audio_2", True),
+    ("!Audio", True),
+    ("Backup", True),
+    ("Backups", True),
+    ("_Backup", True),
+    ("Backup v2", True),
+    ("Backup 2026-12-29", True),
+    ("night Backup", True),
+    ("Stems", True),
+    ("STEM", True),
+    ("Drum Stems", True),
+    ("night_drive_stems", True),
+    ("Vocal Stems 2", True),
+    ("Audio Dope 140bpm", False),
+    ("3D Audio", False),
+    ("Audiomack", False),
+    ("Audio Files", False),
+    ("Backup Plan 140bpm gmin", False),
+    ("Backup 140bpm gmin", False),
+    ("Systems", False),
+    ("Brainstem", False),
+    ("DrumStems", False),
+])
+def test_is_side_folder(name, expected):
+    assert is_side_folder(name) is expected
+
+
+@pytest.mark.parametrize("stem, expected", [
+    ("night 140bpm stems", True),
+    ("night 140bpm gmin_STEMS", True),
+    ("night 140bpm gmin (Stems)", True),
+    ("night 140bpm stem 3", True),
+    ("night 140bpm stems v2", True),
+    ("stems", True),
+    ("night 140bpm gmin", False),
+    ("Stem Player 140bpm gmin", False),
+    ("stems 140bpm gmin", False),
+    ("Brainstem", False),
+    ("night audio", False),
+    ("night backup", False),
+])
+def test_is_stem_file(stem, expected):
+    assert is_stem_file(stem) is expected
+
+
+def test_side_folders_are_skipped_without_any_setting(tmp_path):
+    touch(tmp_path, "Beats/x.mp3", "Beats/a/Audio/kick.wav", "Beats/a/Backups/old.mp3", "Beats/a/Drum Stems/hat.wav")
+    result = scan(tmp_path, make_config(exclude=[]))
+    assert names(result) == [beat.name for beat in result.found] == ["x"]
+
+
+def test_beats_in_folders_named_like_a_title_are_listed(tmp_path):
+    touch(tmp_path, "Beats/Backup Plan 140bpm gmin/a.mp3", "Beats/Audio Dope 140bpm/b.mp3")
+    assert names(scan(tmp_path, make_config())) == ["a", "b"]
+
+
+def test_stem_files_do_not_count_as_beats(tmp_path):
+    touch(tmp_path, "Beats/night 140bpm gmin.mp3", "Beats/night 140bpm gmin stems.wav")
+    result = scan(tmp_path, make_config())
+    assert names(result) == [beat.name for beat in result.found] == ["night 140bpm gmin"]
+
+
+def test_side_folder_can_be_a_search_folder(tmp_path):
+    touch(tmp_path, "Audio/x.mp3", "Audio/Backup/old.mp3")
+    assert listed(tmp_path, folders=["Audio"]) == ["Audio/x.mp3"]
+
+
+def test_side_folder_can_be_the_beat_folder(tmp_path):
+    touch(tmp_path, "Audio/x.mp3", "Audio/Backup/old.mp3")
+    assert listed(tmp_path / "Audio", folders=[]) == ["x.mp3"]
+
+
+def test_projects_in_side_folders_are_skipped(tmp_path):
+    touch(tmp_path, "Beats/a/x.flp", "Beats/a/Backups/old.flp")
+    assert scan(tmp_path, make_config()).projects == {tmp_path / "Beats/a": ["x.flp"]}
 
 
 @pytest.mark.parametrize("extensions, winner", [(["mp3", "wav"], ".mp3"), (["wav", "mp3"], ".wav")])
