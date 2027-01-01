@@ -65,6 +65,15 @@ def test_broken_file_is_never_overwritten(marks, content, message):
     assert marks.path.read_text(encoding="utf-8") == content
 
 
+def test_unreadable_marks_are_not_replaced(marks):
+    """Such as on a broken stick. Only a missing file means no marks yet."""
+    marks.path.mkdir()
+    with pytest.raises(MarksError, match="marks.json cannot be read"):
+        marks.load()
+    with pytest.raises(MarksError, match="marks.json cannot be read"):
+        marks.set_favourite([BEAT], True)
+
+
 def test_repaired_file_can_be_used_again(marks):
     marks.path.write_text("{", encoding="utf-8")
     with pytest.raises(MarksError):

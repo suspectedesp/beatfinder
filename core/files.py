@@ -1,3 +1,4 @@
+import json
 import os
 import time
 from contextlib import suppress
@@ -5,6 +6,18 @@ from pathlib import Path
 
 EARLIEST, LATEST = (1980, 1, 1, 0, 0, 0), (2107, 12, 31, 23, 59, 59)  # that a ZIP can store
 CHUNK = 1024 * 1024  # bytes
+
+
+def read_json(path: Path, problem: type[Exception]) -> object:
+    """Raises problem with a text for the user. Its __cause__ is the original error."""
+    try:
+        return json.loads(path.read_text(encoding="utf-8-sig"))
+    except json.JSONDecodeError as error:
+        raise problem(f"{path.name} has a mistake in line {error.lineno}, column {error.colno}.") from error
+    except UnicodeDecodeError as error:
+        raise problem(f"{path.name} must be saved as UTF-8.") from error
+    except OSError as error:
+        raise problem(f"{path.name} cannot be read: {error.strerror}") from error
 
 
 def replace_text(path: Path, text: str) -> None:

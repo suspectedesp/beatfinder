@@ -3,7 +3,7 @@ from collections.abc import Callable
 from dataclasses import asdict, dataclass, field, replace
 from pathlib import Path
 
-from core.files import replace_text
+from core.files import read_json, replace_text
 from core.fingerprint import KnownFile, Place, drive_name, is_gone, path_on_drive, read_file
 from core.groups import group_key, old_group_keys
 from core.parser import OLD_SPELLINGS
@@ -239,15 +239,11 @@ def _merge(mark: Mark, other: Mark) -> Mark:
 
 def _read(path: Path) -> dict[str, Mark]:
     try:
-        data = json.loads(path.read_text(encoding="utf-8-sig"))
-    except FileNotFoundError:
-        return {}
-    except json.JSONDecodeError as error:
-        raise MarksError(f"marks.json has a mistake in line {error.lineno}, column {error.colno}.") from error
-    except UnicodeDecodeError as error:
-        raise MarksError("marks.json must be saved as UTF-8.") from error
-    except OSError as error:
-        raise MarksError(f"marks.json cannot be read: {error.strerror}") from error
+        data = read_json(path, MarksError)
+    except MarksError as error:
+        if isinstance(error.__cause__, FileNotFoundError):
+            return {}  # no marks yet. path.exists() is also False for a broken stick, and saving would replace all marks.
+        raise
     if not isinstance(data, dict):
         raise MarksError(WRONG_FORMAT)
     return {key: _parse(entry) for key, entry in data.items()}
