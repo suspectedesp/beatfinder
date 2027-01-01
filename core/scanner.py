@@ -12,6 +12,10 @@ from core.text import normalize
 SYSTEM_FOLDERS = ["$RECYCLE.BIN", "System Volume Information"]
 SAME_EXPORT = 10 * 60  # seconds, FL Studio can write the mp3 and wav of one export a little apart
 SHORT = re.compile(r"(?<![A-Za-z])SHORT([ _]?[0-9]{1,2})?$")  # at the end, up to two digits are a version and not a BPM
+END = r"[\W\d_]*(?:v\d+)?[\W\d_]*"  # nothing, or a number, a date or "v2"
+# "audio" has to be the whole name, as the last word it would hit titles such as "3D Audio".
+SIDE_FOLDER = re.compile(rf"(?:.*[\W\d_])?(?:backups?|stems?){END}|[\W\d_]*audio{END}", re.IGNORECASE)
+STEM_FILE = re.compile(rf"(?:.*[\W\d_])?stems?{END}", re.IGNORECASE)
 
 
 class ScanError(Exception):
@@ -52,7 +56,9 @@ def scan(root: Path, config: Config) -> ScanResult:
         if not start.is_relative_to(root):
             raise ScanError(f'"{search_folder}" in search_folders is not inside the beat folder.')
         for current, dirnames, filenames in os.walk(start, onerror=errors.append):
-            dirnames[:] = [name for name in dirnames if not is_excluded(name, exclude_folders)]
+            dirnames[:] = [
+                name for name in dirnames if not is_excluded(name, exclude_folders) and not is_side_folder(name)
+            ]
             folder = Path(current)
             shown_folder = "" if folder == root else folder.relative_to(root).as_posix()
             if names := [filename for filename in filenames if is_project(filename)]:
@@ -61,7 +67,8 @@ def scan(root: Path, config: Config) -> ScanResult:
                 if is_mac_file(filename):
                     continue
                 path = folder / filename
-                if path.suffix[1:].lower() in config.extensions and not is_short(path.stem):
+                skipped = is_short(path.stem) or is_stem_file(path.stem)
+                if path.suffix[1:].lower() in config.extensions and not skipped:
                     bpm, key = parse_beat(path.stem, folder.name)
                     found.append(Beat(path, path.stem, shown_folder, bpm, key, *_date_and_size(path)))
     beats = remove_duplicates(found, config.extensions)
@@ -110,6 +117,15 @@ def is_mac_file(filename: str) -> bool:
 
 def is_short(stem: str) -> bool:
     return SHORT.search(stem) is not None
+
+
+def is_side_folder(name: str) -> bool:
+    """Exported tracks and old versions. A number, date or "v2" at the end does not matter."""
+    return SIDE_FOLDER.fullmatch(name) is not None
+
+
+def is_stem_file(stem: str) -> bool:
+    return STEM_FILE.fullmatch(stem) is not None
 
 
 def remove_duplicates(beats: list[Beat], extensions: list[str]) -> list[Beat]:
