@@ -467,7 +467,7 @@ class App:
         self.beats = result.beats if result else []
         self.projects = result.projects if result else {}
         self.beats_in = {}
-        for beat in self.beats:
+        for beat in result.found if result else []:  # a hidden duplicate is still another beat in its folder
             self.beats_in.setdefault(beat.path.parent, set()).add(group_key(beat))
         self.unreadable_folders = result.unreadable_folders if result else []
         self.folder_problem = self._describe_problem(result)

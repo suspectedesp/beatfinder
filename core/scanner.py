@@ -35,10 +35,11 @@ class ScanResult:
     missing_folders: list[str]
     unreadable_folders: list[Path]
     projects: dict[Path, list[str]]  # the names of the FL Studio projects in each folder that has some
+    found: list[Beat]  # with the duplicates that are missing in beats
 
 
 def scan(root: Path, config: Config) -> ScanResult:
-    beats = []
+    found = []
     missing_folders = []
     projects = {}
     errors: list[OSError] = []
@@ -54,17 +55,17 @@ def scan(root: Path, config: Config) -> ScanResult:
             dirnames[:] = [name for name in dirnames if not is_excluded(name, exclude_folders)]
             folder = Path(current)
             shown_folder = "" if folder == root else folder.relative_to(root).as_posix()
-            if found := [filename for filename in filenames if is_project(filename)]:
-                projects[folder] = found
+            if names := [filename for filename in filenames if is_project(filename)]:
+                projects[folder] = names
             for filename in filenames:
                 path = folder / filename
                 if path.suffix[1:].lower() in config.extensions and not is_short(path.stem):
                     bpm, key = parse_beat(path.stem, folder.name)
-                    beats.append(Beat(path, path.stem, shown_folder, bpm, key, *_date_and_size(path)))
-    beats = remove_duplicates(beats, config.extensions)
+                    found.append(Beat(path, path.stem, shown_folder, bpm, key, *_date_and_size(path)))
+    beats = remove_duplicates(found, config.extensions)
     unreadable = dict.fromkeys(Path(error.filename) for error in errors if not _is_locked_link(error))
     beats.sort(key=lambda beat: beat.name.casefold())
-    return ScanResult(beats, missing_folders, list(unreadable), projects)
+    return ScanResult(beats, missing_folders, list(unreadable), projects, found)
 
 
 def _is_locked_link(error: OSError) -> bool:

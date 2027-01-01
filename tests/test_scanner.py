@@ -236,6 +236,15 @@ def test_same_name_in_two_folders_lists_the_newest(tmp_path, age):
     assert [(beat.folder, beat.modified) for beat in beats] == [("Collabs", NOW)]
 
 
+def test_found_still_has_the_beats_that_are_hidden_as_duplicates(tmp_path):
+    touch_at(tmp_path, NOW - DAY, "Beats/X/alpha 140bpm gmin.mp3", "Beats/X/bravo 90bpm amin.mp3")
+    touch_at(tmp_path, NOW, "Beats/Y/alpha 140bpm gmin.mp3")
+    result = scan(tmp_path, make_config())
+    in_x = [[beat.name for beat in beats if beat.path.parent.name == "X"] for beats in (result.beats, result.found)]
+    assert in_x[0] == ["bravo 90bpm amin"]
+    assert sorted(in_x[1]) == ["alpha 140bpm gmin", "bravo 90bpm amin"]
+
+
 @pytest.mark.parametrize("mp3_age, winner", [
     (30 * DAY, "wav"),
     (11 * MINUTE, "wav"),

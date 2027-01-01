@@ -2139,6 +2139,38 @@ def test_project_of_another_beat_in_the_same_folder_is_never_opened(app, stick, 
     assert started == []
 
 
+def select(app, name):
+    app.tree.selection_set(next(row for row, beat in app.rows.items() if beat.name == name))
+    app.window.update()
+
+
+@pytest.mark.parametrize("projects, expected", [
+    (("bravo 90bpm amin.flp", "alpha 140bpm gmin.flp"), ["bravo 90bpm amin.flp"]),
+    (("alpha 140bpm gmin.flp",), []),
+])
+def test_project_of_a_beat_that_is_hidden_as_a_duplicate_is_never_opened(app, stick, started, projects, expected):
+    add_beat(stick, "alpha 140bpm gmin", 2, "X")
+    add_beat(stick, "bravo 90bpm amin", 2, "X")
+    add_beat(stick, "alpha 140bpm gmin", 1, "Y")
+    for days_old, name in zip((1, 0), projects):  # the project of alpha is the newest
+        add_project(stick, "X", name, days_old)
+    rescan(app)
+    select(app, "bravo 90bpm amin")
+    assert can_open_project(app) is bool(expected)
+    app.project_button.invoke()
+    assert started == expected
+
+
+def test_mp3_and_wav_of_one_beat_share_every_project_there(app, stick, started):
+    add_beat(stick, "night 140bpm gmin", 1, "N")
+    (stick / "Beats/N/night 140bpm gmin.wav").touch()
+    add_project(stick, "N", "whatever.flp")
+    rescan(app)
+    select(app, "night 140bpm gmin")
+    app.project_button.invoke()
+    assert started == ["whatever.flp"]
+
+
 def test_versions_in_one_folder_share_every_project_there(app, stick, versions, started):
     add_project(stick, "Gameboy 160bpm bmin", "whatever.flp")
     rescan(app)

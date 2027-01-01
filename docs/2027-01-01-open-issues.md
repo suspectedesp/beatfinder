@@ -73,13 +73,13 @@ If you do not want to merge it, build the same on the branch. The four points un
 - `App._collect_scan` builds `beats_in` from `result.found` instead of `self.beats`. `_is_alone` stays as it is.
 - Hand over the beats, not finished group keys: `core/groups.py` imports `core/scanner.py`, so the other way round would be a circular import.
 
-- [ ] Tests:
+- [x] Tests:
   - scanner: `alpha 140bpm gmin.mp3` and `bravo 90bpm amin.mp3` in `X`, a newer `alpha 140bpm gmin.mp3` in `Y`: `beats` has one file in `X`, `found` has two
   - app, same files with both projects in `X`, `alpha 140bpm gmin.flp` is the newest: the button opens `bravo 90bpm amin.flp` for `bravo`
   - app, only the project of `alpha` in `X`: the button is greyed out for `bravo`
   - app, `night 140bpm gmin` as mp3 and wav alone in a folder with `whatever.flp`: the button opens it
   - the existing project tests pass unchanged, including `test_versions_in_one_folder_share_every_project_there`
-- [ ] See them fail (the mp3 and wav test is green from the start), implement, see them pass, commit
+- [x] See them fail (the mp3 and wav test is green from the start), implement, see them pass, commit
 
 ### Task 3: Keep `config.json` complete (#28)
 
