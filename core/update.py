@@ -1,7 +1,7 @@
 """Finds a newer Beatfinder.exe on GitHub, downloads it and restarts in it. Only the .exe updates itself.
 
 All imports are at the top: once the .exe is replaced, the running program can no longer load modules from it.
-See docs/auto-update.md for the rules.
+See docs/development.md for the rules.
 """
 import ctypes
 import hashlib
